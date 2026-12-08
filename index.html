@@ -228,6 +228,25 @@ select{font:600 13px var(--body);color:var(--ink);background:var(--panel2);borde
 .pbars i{flex:1;height:3px;background:rgba(255,255,255,.35)} .pbars i.on{background:#fff}
 .info{position:absolute;right:10px;bottom:34px;z-index:4;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:rgba(7,6,11,.55);color:#fff;font:700 17px var(--body);cursor:pointer;display:grid;place-items:center}
 .info:hover{border-color:var(--cyan);color:var(--cyan)}
+
+.mood{position:absolute;inset:0;display:grid;grid-template-rows:9px 1.45fr 1fr;grid-template-columns:1fr 1fr;gap:3px;background:#07060B}
+.mood .pal{grid-column:1/3;display:flex}
+.mood .pal i{flex:1}
+.mood .pa{grid-column:1/3}
+.mood .mp:not(.pa) .ml{top:7px;bottom:auto}
+.mp{position:relative;overflow:hidden}
+.mp .ml{position:absolute;left:8px;bottom:7px;font:400 9px var(--pixel);letter-spacing:.08em;color:#fff;background:rgba(7,6,11,.6);padding:3px 6px}
+.face.hasmood .ini,.face.hasmood svg.sigil{display:none}
+.face.hasmood .scan{opacity:.5}
+.face.hasmood::after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,rgba(7,6,11,.8));pointer-events:none}
+.face.hasmood .gm,.face.hasmood .because{z-index:2}
+.face.hasmood .disc{top:16px} .face.hasmood .badges{top:16px}
+.seework{position:absolute;left:12px;top:46px;z-index:4;font:700 12px var(--body);color:#fff;background:rgba(7,6,11,.7);border:1px solid rgba(255,255,255,.5);padding:6px 10px;text-decoration:none}
+.seework:hover{border-color:var(--cyan);color:var(--cyan)}
+.shero .mood{grid-template-rows:12px 1.45fr 1fr}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.swatches span{display:flex;align-items:center;gap:6px;font:400 10px var(--pixel);color:var(--muted)}
+.swatches i{width:22px;height:22px;display:block;border:1px solid var(--line2)}
 .nophoto{position:absolute;left:12px;top:44px;font:600 12px var(--body);color:#fff;background:rgba(7,6,11,.55);padding:4px 8px}
 .sheet{position:fixed;inset:0;z-index:78;background:rgba(5,3,9,.78);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
@@ -404,6 +423,43 @@ function sigil(a){const h=hash(a.id);const n=5+h%4,R=38,cx=50,cy=50;const pts=[]
   const mk=(t,at)=>{const e=document.createElementNS(ns,t);for(const k in at)e.setAttribute(k,at[k]);s.append(e)};
   mk('circle',{cx,cy,r:R,fill:'none',stroke:'rgba(255,255,255,.55)','stroke-width':'.5'});mk('circle',{cx,cy,r:R-6,fill:'none',stroke:'rgba(255,255,255,.3)','stroke-width':'.4','stroke-dasharray':'1 2'});
   mk('path',{d,fill:'none',stroke:'rgba(255,255,255,.5)','stroke-width':'.45'});pts.forEach(p=>mk('circle',{cx:p[0],cy:p[1],r:1.2,fill:'#fff'}));return s}
+
+// ---------- mood cards: a generated visual read of each artist's style (not their actual work)
+const PALS=[[['goth','dark','black-metal','soft-goth','grunge'],['#0d0a12','#3a1d4a','#6b2a5e','#b8b2c8','#1c1c22']],
+ [['drag','camp','theatrical','club-kid'],['#ff2fb5','#7d2cff','#ffd700','#00e0ff','#120318']],
+ [['k-pop','idol','colourful','pop','y2k','playful','fun','colour'],['#ff4fa3','#ffd23f','#3be8d8','#a07cff','#fff4fb']],
+ [['ethereal','angelic','otherworldly','whimsical','soft-glam'],['#e9e6ff','#bcd7f5','#f5d5ec','#ffffff','#9a8cc9']],
+ [['metallic','futuristic','cyber'],['#c9d1d9','#6f7a86','#e8f6ff','#3be8d8','#1a1f26']],
+ [['avant-garde','editorial','high-fashion','couture','runway','experimental','sculptural'],['#f2f0eb','#111111','#ff3ea5','#7a7a85','#d9d4ca']],
+ [['punk','rock','edgy','street','streetwear','hip-hop'],['#151515','#8a1f1f','#c7c2b8','#3d3d3d','#e4ff3b']],
+ [['natural','glowy','bronzed','skin','fresh','effortless','undone'],['#f3d9c4','#d9a17b','#a8664a','#f7efe6','#7a4a35']],
+ [['country'],['#8b5a2b','#d9b38c','#f2e6d0','#4a6b4f','#2b1d12']],
+ [['menswear','tailoring','grooming','sharp','minimal','monochrome','modern'],['#1e2430','#5b6170','#b9a88c','#eae6df','#0f1218']],
+ [['red-carpet','glamorous','classic','polished','elegant','timeless','sophisticated','feminine','sleek','chic'],['#1b1220','#8c1c3a','#d8b47a','#f4e7d6','#5a2a3a']]];
+const FIN=[['chrome',['metallic','futuristic','cyber','glossy'],'CHROME'],['haze',['ethereal','angelic','otherworldly','whimsical','soft-glam'],'ETHEREAL HAZE'],
+ ['grit',['grunge','punk','rock','undone','texture','goth','dark','black-metal','edgy','street'],'GRIT'],['sculpt',['sculpted','sculptural','couture','avant-garde','theatrical','drag','transformative','high-fashion','statement','volume'],'SCULPTURAL'],
+ ['pop',['k-pop','colourful','pop','y2k','graphic','bold','maximalist','playful','camp','idol','colour'],'POP COLOUR'],['glow',['glowy','skin','fresh','natural','bronzed','glossy','effortless'],'DEWY GLOW'],
+ ['line',['menswear','tailoring','sharp','minimal','monochrome','grooming','modern','cuts'],'SHARP LINES'],['silk',['red-carpet','glamorous','classic','polished','elegant','timeless','sleek','feminine','soft-glam','chic','sophisticated'],'SILK POLISH']];
+const NOISE="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+function palette(a){const out=[];for(const t of a.t){const p=PALS.find(([ts])=>ts.includes(t));if(p)p[1].forEach(c=>{if(!out.includes(c))out.push(c)});if(out.length>=8)break}
+  const H=hue(a);while(out.length<5)out.push(`hsl(${H+out.length*35} 70% ${30+out.length*10}%)`);
+  const r=hash(a.id);return [out[0],out[1+r%2],out[2],out[3]||out[1],out[4]||out[0]]}
+function finishes(a){const sc=FIN.map(([k,ts,l],i)=>({k,l,s:a.t.reduce((n,t,j)=>n+(ts.includes(t)?(10-Math.min(j,8)):0),0)-i*.01})).filter(x=>x.s>0).sort((x,y)=>y.s-x.s);
+  const def=[{k:'silk',l:'SILK POLISH'},{k:'glow',l:'DEWY GLOW'},{k:'sculpt',l:'SCULPTURAL'}];for(const d of def)if(sc.length<3&&!sc.some(x=>x.k===d.k))sc.push(d);return sc.slice(0,3)}
+function texture(k,c,r){const [a,b,d,e,f]=c;const x=20+r%60,y=20+(r>>3)%60;switch(k){
+  case 'chrome':return `linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 45%,transparent 55%),conic-gradient(from ${r%360}deg at ${x}% ${y}%,${a},#fff,${b},#2a2a30,${d},#f4f4f4,${a})`;
+  case 'haze':return `radial-gradient(40% 50% at ${x}% 30%,${a}ee,transparent 70%),radial-gradient(50% 45% at ${100-x}% 70%,${b}dd,transparent 70%),radial-gradient(35% 40% at 50% ${y}%,#ffffffcc,transparent 70%),linear-gradient(${r%180}deg,${d},${e})`;
+  case 'grit':return `${NOISE},radial-gradient(70% 60% at ${x}% ${y}%,${b},transparent 75%),linear-gradient(${r%180}deg,${a},${f})`;
+  case 'sculpt':return `radial-gradient(ellipse 38% 70% at ${x}% 55%,rgba(255,255,255,.55),transparent 70%),radial-gradient(ellipse 30% 60% at ${100-x}% 40%,rgba(0,0,0,.45),transparent 70%),conic-gradient(from ${r%360}deg at ${x}% ${y}%,${a},${b},${d},${e},${b},${a})`;
+  case 'pop':return `radial-gradient(circle at 50% 50%,${b} 0 26%,transparent 27%) 0 0/48px 48px,radial-gradient(circle at ${x}% ${y}%,${d} 0 30%,transparent 31%),linear-gradient(${r%180}deg,${a},${e})`;
+  case 'glow':return `radial-gradient(30% 25% at ${x}% ${y}%,rgba(255,255,255,.95),transparent 70%),radial-gradient(80% 70% at 40% 40%,${d},transparent 80%),linear-gradient(${r%180}deg,${a},${b},${c[2]})`;
+  case 'line':return `repeating-linear-gradient(${90+r%40}deg,${e}55 0 1px,transparent 1px 11px),linear-gradient(${r%180}deg,${a},${b})`;
+  default:return `repeating-linear-gradient(${120+r%40}deg,rgba(255,255,255,0) 0 18px,rgba(255,255,255,.22) 26px,rgba(255,255,255,0) 34px),linear-gradient(${r%180}deg,${a},${b} 55%,${d})`}}
+function mood(a){const c=palette(a),F=finishes(a),r=hash(a.id);const m=el('div','mood');m.setAttribute('aria-hidden','true');
+  const p=el('div','pal');c.forEach(x=>{const i=el('i');i.style.background=x;p.append(i)});m.append(p);
+  F.forEach((f,i)=>{const d=el('div','mp'+(i?'':' pa'));const cc=i?[c[(i*2)%5],c[(i*2+1)%5],c[(i*2+2)%5],c[(i*2+3)%5],c[(i*2+4)%5]]:c;d.style.background=texture(f.k,cc,r+i*97);
+    if(f.k==='pop')d.style.backgroundColor=cc[0];d.append(el('span','ml',(i?'':'MOOD · ')+f.l));m.append(d)});return m}
+function workUrl(a){return safeUrl(a.u)||'https://www.google.com/search?tbm=isch&q='+encodeURIComponent('"'+a.n+'" '+(a.d==='Styling'?'stylist':a.d==='Hair'?'hair stylist':'makeup artist'))}
 function initials(n){const w=n.replace(/[^\p{L}\p{N}& ]/gu,' ').trim().split(/\s+/);return(w.length>1?w[0][0]+w[w.length-1][0]:w[0].slice(0,2)).toUpperCase()}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function safeUrl(u){return typeof u==='string'&&/^https:\/\//.test(u)?u:null}
@@ -443,7 +499,8 @@ function card(a,top,hits){
   if(ps.length){f.classList.add('hasph');const img=el('img','ph');img.alt='Work by '+a.n;img.src=ps[0];img.draggable=false;f.append(img);
     const bars=el('div','pbars');ps.forEach((_,i)=>{const b=el('i');if(!i)b.className='on';bars.append(b)});f.append(bars);c.dataset.pi='0'}
   f.append(sigil(a),el('div','holo'),el('div','scan'),el('span','disc','◈ '+a.d.toUpperCase()),el('span','ini',initials(a.n)));
-  if(!ps.length&&top)f.append(el('span','nophoto','Photos coming soon'));
+  if(!ps.length){f.classList.add('hasmood');f.prepend(mood(a));
+    if(top){const w=el('a','seework','See their real work ↗');w.href=workUrl(a);w.target='_blank';w.rel='noopener';w.addEventListener('pointerdown',e=>e.stopPropagation());w.onclick=e=>e.stopPropagation();f.append(w)}}
   const ib=el('button','info','i');ib.type='button';ib.setAttribute('aria-label','Open '+a.n+"'s profile");ib.addEventListener('pointerdown',e=>e.stopPropagation());ib.onclick=e=>{e.stopPropagation();openProfile(a)};f.append(ib);
   const bd=el('div','badges');if(a.gw)bd.append(el('span','badge gw','✧ Worked with Grimes'));if(a.r)bd.append(el('span','badge rec','★ Mitchell pick'));f.append(bd);
   const b=top&&because(a);if(b)f.append(el('span','because',b));
@@ -452,7 +509,7 @@ function card(a,top,hits){
   const m=el('div','meta');m.append(el('span','city',a.c.toUpperCase()),el('h3',null,a.n),el('div','vline',a.v));
   m.append(tagRow(a,hits,3));
   if(a.k&&a.cf!=='L')m.append(knownLine(a));
-  if(a.cf==='L')m.append(el('span','thin','Not much info online. Tap “Their work” to judge.'));
+  if(a.cf==='L')m.append(el('span','thin','Not much info online. Tap “See their real work” to judge.'));
   c.append(f,m);return c}
 function tapCard(c,e){const a=BY[c.dataset.id];const ps=PHOTOS[a.id]||[];const r=c.querySelector('.face').getBoundingClientRect();
   if(e&&e.clientY>r.bottom){openProfile(a);return}
@@ -462,13 +519,14 @@ function tapCard(c,e){const a=BY[c.dataset.id];const ps=PHOTOS[a.id]||[];const r
 const GRIMESTAGS=['avant-garde','otherworldly','ethereal','angelic','futuristic','surreal','sculptural','wigs','goth','soft-goth','black-metal','new-romantic','punk','ugly-pretty','theatrical','drag','club-kid','prosthetics','insect','metallic','experimental','transformative','subculture','fantasy','k-pop','conceptual'];
 function openProfile(a){const B=$('sheetbox');B.textContent='';const ps=PHOTOS[a.id]||[];
   const hero=el('div','shero');hero.style.setProperty('--face',face(a));
-  if(ps.length){const im=el('img','ph');im.src=ps[0];im.alt='Work by '+a.n;hero.append(im)}else{hero.append(sigil(a),el('div','scan'),el('span','ini',initials(a.n)))}
+  if(ps.length){const im=el('img','ph');im.src=ps[0];im.alt='Work by '+a.n;hero.append(im)}else{hero.append(mood(a),el('div','scan'))}
   const cl=el('button','close','✕');cl.type='button';cl.setAttribute('aria-label','Close profile');cl.onclick=closeProfile;hero.append(cl);B.append(hero);
   const sb=el('div','sbody');sb.append(el('span','city',(a.d+' · '+a.c).toUpperCase()),el('h2',null,a.n));
   const bd=el('div','chips');if(a.gw)bd.append(el('span','badge gw','✧ '+a.gw));if(a.r)bd.append(el('span','badge rec','★ Mitchell pick'));if(bd.children.length)sb.append(bd);
   sb.append(el('div','vline',a.v));
   if(ps.length>1){sb.append(el('span','lbl','THEIR WORK'));const g=el('div','pgrid');ps.forEach((u,i)=>{const im=el('img');im.src=u;im.alt='Work by '+a.n+' '+(i+1);im.loading='lazy';im.onclick=()=>{hero.querySelector('.ph').src=u;$('sheetbox').scrollTo({top:0,behavior:'smooth'})};g.append(im)});sb.append(g)}
-  else if(!ps.length)sb.append(el('div','gwhy','No photos added yet. Use the links below to see their portfolio.'));
+  else if(!ps.length){sb.append(el('span','lbl','MOOD CARD'));const sw=el('div','swatches');palette(a).forEach(x=>{const sp=el('span');const i=el('i');i.style.background=x;sp.append(i);sw.append(sp)});sb.append(sw);
+    sb.append(el('div','gwhy','Finish: '+finishes(a).map(f=>f.l.toLowerCase()).join(' · ')+'. This is our visual read of their style, not their actual work. Tap “See more” for the real thing.'))}
   sb.append(el('span','lbl','THE VIBE'),tagRow(a,new Set(GRIMESTAGS.filter(t=>a.t.includes(t))),20));
   const gm=GRIMESTAGS.filter(t=>a.t.includes(t));sb.append(el('div','gwhy',a.gw?'Has already worked with Grimes.':gm.length?`Grimes match: ${gWord(a.g)}, because their work is ${gm.slice(0,3).join(', ')}.`:'Grimes match: less her usual vibe. More classic or polished.'));
   if(a.k){sb.append(el('span','lbl','WORKED WITH'),el('div',null,a.k))}
