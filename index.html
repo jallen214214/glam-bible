@@ -292,6 +292,40 @@ select{font:600 13px var(--body);color:var(--ink);background:var(--panel2);borde
 details.passed{margin-top:16px} details.passed summary{cursor:pointer;font:400 10px var(--pixel);letter-spacing:.08em;color:var(--muted);padding:8px 0}
 details.passed .sl{margin-top:8px}
 .pjempty{border:1px dashed var(--line2);padding:22px 16px;text-align:center;color:var(--muted)}
+
+.describe{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;border:1px solid rgba(59,232,216,.45);background:linear-gradient(90deg,rgba(59,232,216,.10),rgba(160,124,255,.08));color:var(--ink);padding:11px 12px;cursor:pointer;text-align:left;font:600 14px var(--body)}
+.describe:hover{border-color:var(--cyan)} .describe b{flex:1;font-weight:600} .describe span{color:var(--cyan)}
+.askfab[hidden]{display:none}
+.askfab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:8px;border:1px solid var(--pink);background:var(--void);color:var(--ink);font:400 11px var(--pixel);letter-spacing:.06em;padding:13px 16px;cursor:pointer;box-shadow:0 0 0 1px rgba(255,62,165,.3),0 0 26px rgba(255,62,165,.45)}
+.askfab:hover{background:var(--pink);color:#12030B}
+.askfab .dot{width:8px;height:8px;background:var(--pink);box-shadow:0 0 10px var(--pink);animation:blink 1.4s steps(2) infinite}
+.askfab:hover .dot{background:#12030B}
+@keyframes blink{50%{opacity:.25}}
+.chatbox{width:min(620px,100%);height:min(88vh,760px);background:var(--panel);border:1px solid var(--line2);border-bottom:0;display:flex;flex-direction:column;animation:up .3s ease-out}
+.chathead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line2);font:400 11px var(--pixel);letter-spacing:.06em;color:var(--cyan)}
+.chatlog{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;font:500 15px/1.45 var(--body);padding:10px 12px}
+.msg.me{align-self:flex-end;background:var(--pink);color:#12030B}
+.msg.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line2);color:var(--ink);max-width:100%;width:100%;box-sizing:border-box}
+.msg.bot .read{margin:0 0 8px}
+.msg.bot .tags{margin:4px 0 10px}
+.res{display:flex;flex-direction:column;gap:8px}
+.ri{display:flex;gap:10px;align-items:center;border:1px solid var(--line2);padding:8px;background:var(--panel)}
+.ri .sw{width:44px;height:44px;flex-basis:44px;font-size:16px}
+.ri .t{flex:1;min-width:0;cursor:pointer}
+.ri .t b{display:block;font:700 14.5px var(--body)}
+.ri .t small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
+.ri .t em{display:block;font-style:normal;color:var(--cyan);font-size:11px;font-family:var(--pixel);letter-spacing:.05em;margin-bottom:2px}
+.ri .acts2{display:flex;flex-direction:column;gap:4px}
+.ri .acts2 button{border:1px solid var(--line2);background:none;color:var(--ink);font:700 13px var(--body);width:38px;height:30px;cursor:pointer}
+.ri .acts2 button.on,.ri .acts2 button:hover{background:var(--pink);border-color:var(--pink);color:#12030B}
+.msg .more{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chatin{display:flex;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line2)}
+.chatin textarea{flex:1;min-width:0;resize:none;height:46px;background:#0d0b14;border:1px solid var(--line2);color:var(--ink);font:500 15px var(--body);padding:11px 12px;box-sizing:border-box}
+.chatin textarea:focus{outline:none;border-color:var(--pink)}
+.typing{align-self:flex-start;font:400 11px var(--pixel);color:var(--muted);letter-spacing:.06em}
+.typing::after{content:"▋";animation:blink 1s steps(2) infinite;margin-left:4px;color:var(--pink)}
+.chatsug{display:flex;gap:6px;flex-wrap:wrap}
 .nophoto{position:absolute;left:12px;top:44px;font:600 12px var(--body);color:#fff;background:rgba(7,6,11,.55);padding:4px 8px}
 .sheet{position:fixed;inset:0;z-index:78;background:rgba(5,3,9,.78);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
@@ -347,6 +381,7 @@ details.passed .sl{margin-top:8px}
   <!-- SWIPE -->
   <section class="panel" id="p-swipe" role="tabpanel" aria-labelledby="t-swipe">
     <div class="vrow"><span class="lbl">YOUR AESTHETIC</span><div class="vscroll" id="vibes" aria-label="Pick up to three aesthetics"></div></div>
+    <button class="describe" id="askInline" type="button"><span>✎</span><b>Not seeing your vibe? Describe it in your own words</b><span class="go">→</span></button>
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px">
       <div class="chips" id="discChips" role="group" aria-label="Discipline"></div>
       <span class="filterpill" id="fpill" hidden><span id="fpillTxt"></span><button type="button" id="fpillX" aria-label="Clear search filter">✕</button></span>
@@ -425,6 +460,12 @@ details.passed .sl{margin-top:8px}
   <span class="status" id="status"></span>
 </div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Artist profile"><div class="sheetbox" id="sheetbox"></div></div>
+<button class="askfab" id="askFab" type="button" hidden aria-label="Describe the look you want"><span class="dot"></span>DESCRIBE A LOOK</button>
+<div class="sheet" id="chat" hidden role="dialog" aria-modal="true" aria-label="Describe a look"><div class="chatbox">
+  <div class="chathead"><span>✧ GLAM.ASK · DESCRIBE IT IN YOUR WORDS</span><button class="mini" id="chatX" type="button" style="flex:0 0 40px" aria-label="Close">✕</button></div>
+  <div class="chatlog" id="chatlog" aria-live="polite"></div>
+  <form class="chatin" id="chatForm"><textarea id="chatQ" maxlength="600" placeholder="e.g. elf queen but make it cyberpunk, wet-look hair, no heavy contour" aria-label="Describe the look"></textarea><button class="pill hot" type="submit">SEND</button></form>
+</div></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="overlay" id="intro" hidden><div class="ov"><div class="big">Hi Grimes</div><p>135 stylists, hair and makeup artists. Here's how it works:</p>
 <div class="steps"><div><b>1</b><span>Tap an aesthetic or two at the top.</span></div><div><b>2</b><span>Swipe: right to like, left to pass, up if you're obsessed.</span></div><div><b>3</b><span>Start a <strong>Project</strong> for each shoot. Your likes save straight into it, and you can send the whole team to Jesse in one tap.</span></div></div>
@@ -663,7 +704,7 @@ function moment(id,dir){const a=BY[id];const n=seen().size;if(dir==='pass')strea
 $('like').onclick=()=>decide('like');$('nope').onclick=()=>decide('pass');$('star').onclick=()=>decide('star');
 $('undo').onclick=()=>{const h=history.pop();if(!h)return;if(h.pj){const p=proj(h.pj);if(p)p.ids=p.ids.filter(x=>x!==h.id)}setTaste(h.id,'clear');renderStack();toast('Undone')};
 $('fpillX').onclick=()=>{deckFilter=null;renderStack()};
-document.addEventListener('keydown',e=>{if(!$('overlay').hidden||!$('intro').hidden||!$('sheet').hidden||$('p-swipe').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+document.addEventListener('keydown',e=>{if(!$('chat').hidden||!$('overlay').hidden||!$('intro').hidden||!$('sheet').hidden||$('p-swipe').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   const k=e.key;if(k==='ArrowRight')decide('like');else if(k==='ArrowLeft')decide('pass');else if(k==='ArrowUp')decide('star');else if(k==='z'||k==='Backspace')$('undo').click();else if(k==='v'){const p=$('peek');if(p.href)p.click()}else return;e.preventDefault()});
 
 function discChips(host,get,set){['All','Styling','Hair','Makeup'].forEach(d=>{const b=el('button','chip',d);b.type='button';b.dataset.d=d;b.setAttribute('aria-pressed',d===get());
@@ -676,7 +717,7 @@ function syncVibes(){[...$('vibes').children].forEach(b=>b.setAttribute('aria-pr
 try{if(!localStorage.getItem('glam-intro')){$('intro').hidden=false;$('introBtn').focus()}}catch(e){}
 $('introBtn').onclick=()=>{$('intro').hidden=true;try{localStorage.setItem('glam-intro','1')}catch(e){}};
 
-function show(k){['swipe','search','proj','squad','foryou','sl'].forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===k);$('p-'+x).hidden=x!==k});
+function show(k){$('askFab').hidden=k==='swipe';['swipe','search','proj','squad','foryou','sl'].forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===k);$('p-'+x).hidden=x!==k});
   if(k==='foryou')renderQuick();if(k==='proj')renderProjects();if(k==='squad')renderSquad(false);if(k==='search'){renderSearch();setTimeout(()=>$('q').focus({preventScroll:true}),50)}}
 ['swipe','search','proj','squad','foryou','sl'].forEach(k=>$('t-'+k).onclick=()=>show(k));
 
@@ -855,10 +896,91 @@ function renderPassed(){const P=$('passList');P.textContent='';const ps=me.passe
   ps.slice().reverse().forEach(a=>{const it=el('div','slitem');const sw=el('div','sw',initials(a.n));sw.style.setProperty('--face',face(a));const t=el('div','t');t.style.cursor='pointer';t.onclick=()=>openProfile(a);
     t.append(el('b',null,a.n),el('small',null,a.d+' · '+a.t.slice(0,3).join(', ')));const r=el('button','x','↺');r.type='button';r.title='Back into the deck';r.setAttribute('aria-label','Bring '+a.n+' back');r.onclick=()=>{setTaste(a.id,'clear');renderStack();toast(a.n+' is back in your deck')};
     it.append(sw,t,r);L.append(it)});d.append(L);d.open=P.dataset.open==='1';d.ontoggle=()=>P.dataset.open=d.open?'1':'';P.append(d)}
-function readShared(){const m=location.hash.match(/^#p=([\w-]+)$/);if(!m)return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+function readShared(){const m=location.hash.match(/^#p=([\w-]+)$/);if(!m)return;try{window.history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   try{const s=m[1].replace(/-/g,'+').replace(/_/g,'/');const j=JSON.parse(decodeURIComponent(escape(atob(s))));
     const ids=[...new Set(Array.isArray(j.i)?j.i.filter(i=>typeof i==='string'&&BY[i]):[])].slice(0,80);const name=String(j.n||'Shared project').slice(0,60);if(!ids.length)return;
     $('intro').hidden=true;overlay(name,`A shared glam board with ${ids.length} artist${ids.length===1?'':'s'}. Save a copy to look through it and add your own picks.`,'SAVE TO MY PROJECTS',()=>{newProject(name,ids);show('proj');toast('Saved '+name)})}catch(e){}}
+
+
+// ---------- describe-a-look chat
+const REF={'lord of the rings':['ethereal','otherworldly','fantasy','romantic'],'elf':['ethereal','otherworldly','fantasy','angelic'],'elven':['ethereal','otherworldly','fantasy'],'fairy':['ethereal','whimsical','fantasy','angelic'],'fae':['ethereal','fantasy','whimsical'],'princess':['romantic','feminine','regal','whimsical'],'queen':['regal','glamorous','statement'],'royal':['regal','couture'],'angel':['angelic','ethereal'],'wings':['angelic','sculptural','theatrical'],'mermaid':['glitter','glossy','fantasy','dewy'],'siren':['sultry','glossy','sexy'],
+'dune':['otherworldly','sculptural','futuristic','monochrome'],'blade runner':['futuristic','neon','cinematic','moody'],'matrix':['futuristic','monochrome','sleek','dark'],'cyberpunk':['futuristic','neon','metallic','graphic','edgy'],'cyborg':['futuristic','metallic','prosthetics','sculptural'],'android':['futuristic','metallic','sleek'],'robot':['futuristic','metallic'],'space':['futuristic','metallic','otherworldly'],'galaxy':['glitter','otherworldly','colourful'],'alien':['otherworldly','prosthetics','surreal','avant-garde'],'insect':['insect','surreal','avant-garde'],'bug':['insect','surreal'],
+'anime':['doll','cat-eye','wigs','colourful','y2k'],'manga':['doll','graphic','wigs'],'sailor moon':['doll','colourful','y2k','whimsical'],'harajuku':['colourful','playful','y2k','maximalist'],'visual kei':['goth','wigs','theatrical','dramatic'],'kawaii':['doll','colourful','playful'],'doll':['doll','hyper-feminine'],'k-pop':['k-pop','idol'],'kpop':['k-pop','idol'],'video game':['graphic','colourful','futuristic'],
+'villain':['dark','dramatic','theatrical','fierce'],'witch':['goth','dark','moody'],'vampire':['goth','dark','sultry','old-hollywood'],'victorian':['goth','romantic','vintage','new-romantic'],'renaissance':['romantic','vintage','regal'],'baroque':['maximalist','regal','theatrical'],'medieval':['romantic','fantasy','vintage'],'horror':['dark','prosthetics','surreal','ugly-pretty'],'creepy':['ugly-pretty','surreal','dark'],'ugly':['ugly-pretty','experimental'],'uncanny':['surreal','ugly-pretty','prosthetics'],
+'chrome':['metallic','futuristic'],'silver':['metallic','platinum'],'gold':['metallic','glamorous','bronzed'],'glitter':['glitter','rhinestones'],'sparkle':['glitter','rhinestones'],'crystals':['rhinestones','glitter'],'pearls':['romantic','classic','regal'],'latex':['glossy','sexy','sleek'],'vinyl':['glossy','sleek'],'leather':['edgy','rock','sexy'],'corset':['sexy','vintage','sculpted'],'armor':['sculptural','metallic','futuristic'],'armour':['sculptural','metallic','futuristic'],'sheer':['sheer','sexy'],'velvet':['velvet','romantic'],'lace':['romantic','feminine'],
+'70s':['70s','retro','vintage'],'80s':['retro','volume','neon','new-romantic'],'90s':['grunge','minimal','model-off-duty','undone'],'2000s':['y2k','glossy'],'y2k':['y2k','glossy'],'60s':['60s','mod','retro'],'old hollywood':['old-hollywood','classic','pin-up'],'pin-up':['pin-up','retro','bombshell'],'pinup':['pin-up','retro'],'disco':['glitter','70s','glamorous'],
+'rave':['neon','club-kid','colourful','experimental'],'club':['club','club-kid','hedonistic'],'festival':['colourful','glitter','playful'],'berlin':['dark','underground','minimal','edgy'],'underground':['underground','subculture','alternative'],'skater':['street','grunge'],'emo':['goth','punk','alternative'],'scene':['punk','colourful','y2k'],'metal':['black-metal','dark','rock'],'black metal':['black-metal','goth','dark'],
+'no makeup':['natural','skin','fresh','minimal'],'clean girl':['clean','sleek','skin','fresh'],'barely there':['natural','skin','minimal'],'glass skin':['glass-skin','dewy','glowy'],'wet look':['glossy','sleek','dewy'],'glossy':['glossy','dewy'],'matte':['matte','sculpted'],'no brows':['avant-garde','surreal','experimental'],'bleached brows':['avant-garde','experimental','editorial'],'face gems':['rhinestones','glitter'],'rhinestones':['rhinestones','glitter'],'graphic liner':['graphic','winged-liner','cat-eye'],'liner':['winged-liner','cat-eye','graphic'],'cat eye':['cat-eye','winged-liner'],'smoky':['smoky','sultry'],'smokey':['smoky','sultry'],'red lip':['bold-lip','classic','old-hollywood'],'bold lip':['bold-lip','bold'],'lashes':['lashes','doll'],'blush':['soft','romantic','youthful'],'contour':['sculpted','snatched','full-glam'],'body paint':['body-paint','theatrical','avant-garde'],'prosthetic':['prosthetics','transformative'],
+'pastel':['soft','whimsical','playful'],'neon':['neon','colourful'],'pink':['hyper-feminine','playful','colourful'],'black':['monochrome','dark'],'white':['minimal','ethereal','clean'],'monochrome':['monochrome','minimal'],'red':['bold','sultry'],
+'braids':['natural-hair','texture','street'],'wig':['wigs','transformative'],'wigs':['wigs','transformative'],'bald':['avant-garde','experimental'],'shaved':['edgy','punk','cuts'],'buzz':['edgy','cuts'],'mullet':['punk','rock','cuts'],'bangs':['cuts','retro'],'fringe':['cuts','retro'],'updo':['sculpted','classic','elegant'],'curls':['volume','bouncy','texture'],'big hair':['volume','diva','retro'],'volume':['volume','bouncy'],'sleek':['sleek','polished'],'messy':['undone','lived-in','grunge'],'bedhead':['undone','lived-in'],'platinum':['platinum'],'bleach':['platinum','edgy'],'extensions':['extensions','volume'],'colored hair':['colour','colourful'],'coloured hair':['colour','colourful'],
+'suit':['tailoring','menswear','sharp'],'tailored':['tailoring','sharp'],'androgynous':['menswear','tailoring','genre-fluid','sharp'],'gender fluid':['genre-fluid','menswear'],'sporty':['sporty','athlete','street'],'cowboy':['western','country'],'cowgirl':['western','country'],'streetwear':['streetwear','street','hip-hop'],'couture':['couture','high-fashion','runway'],'runway':['runway','high-fashion','editorial'],'vintage':['vintage','archival','retro'],'archive':['archival','vintage'],'archival':['archival','vintage'],'designer':['high-fashion','couture'],'luxury':['couture','refined','polished'],'expensive':['refined','polished','elegant'],'quiet luxury':['refined','minimal','timeless'],
+'met gala':['statement','couture','theatrical','showstopper'],'red carpet':['red-carpet','polished','glamorous'],'grammys':['red-carpet','statement','glamorous'],'awards':['red-carpet','polished'],'music video':['cinematic','statement','theatrical','narrative'],'tour':['tour','stage','performance'],'stage':['stage','performance','statement'],'live show':['stage','performance'],'editorial':['editorial','high-fashion'],'magazine':['editorial','high-fashion'],'cover':['editorial','statement'],'campaign':['polished','editorial','camera-ready'],'album cover':['editorial','conceptual','cinematic'],
+'soft':['soft','soft-glam','romantic'],'pretty':['feminine','romantic','soft-glam'],'feminine':['feminine','hyper-feminine'],'hot':['sexy','sultry','bombshell'],'fierce':['fierce','bold','snatched'],'cute':['playful','youthful','doll'],'fun':['fun','playful','colourful'],'cool':['cool','cool-girl','edgy'],'effortless':['effortless','undone','cool-girl'],'chic':['chic','refined','sleek'],'classy':['classic','elegant','timeless'],'timeless':['timeless','classic'],'weird':['avant-garde','experimental','surreal','ugly-pretty'],'strange':['avant-garde','surreal','experimental'],'unhinged':['experimental','maximalist','rule-breaking'],'chaotic':['maximalist','rule-breaking','eclectic'],'maximal':['maximalist','statement'],'over the top':['maximalist','theatrical','extreme'],'extra':['maximalist','showstopper','statement'],'subtle':['natural','minimal','soft'],'understated':['minimal','refined','natural'],'cinematic':['cinematic','moody','narrative'],'dreamy':['ethereal','romantic','soft'],'otherworldly':['otherworldly','ethereal','surreal']};
+const DISCW={Styling:['stylist','styling','outfit','outfits','clothes','wardrobe','look book','lookbook','dress','dresses','gown','fashion','fits'],Hair:['hair','hairstylist','wig','wigs','braids','curls','updo','bangs','fringe','haircut','cut','colour','color','bleach','platinum','extensions'],Makeup:['makeup','make-up','mua','face','skin','lip','lips','liner','brows','lashes','blush','contour','eyeshadow','foundation','glam squad face']};
+const NEG=/\b(?:not|no|without|less|avoid|never|nothing|minus|skip)\b/;
+const GRIMEY=['grimes','claire','me','my vibe','my style'];
+function readLook(text){const t=' '+norm(text).replace(/[^a-z0-9&' -]+/g,' , ')+' ';const pos=new Map(),neg=new Set();const discs=new Set();
+  // split into clauses so "no contour" only negates its own clause
+  t.split(/[,.;!?]| but | and /).forEach(cl=>{const c=' '+cl.trim()+' ';if(!c.trim())return;const m=c.match(NEG);const negAt=m?m.index:1e9;
+    const hit=(phrase,tags,w)=>{const i=c.indexOf(' '+phrase+' ');if(i<0)return false;tags.forEach(tg=>{if(i>negAt)neg.add(tg);else pos.set(tg,(pos.get(tg)||0)+w)});return true};
+    Object.keys(REF).sort((a,b)=>b.length-a.length).forEach(k=>hit(k,REF[k],2));
+    c.trim().split(/\s+/).forEach(w=>{const key=w.replace(/-/g,'');const tg=SYN[w]||SYN[key];if(tg)hit(w,tg,1.5);ALL_TAGS.forEach(x=>{if(x===w||x.replace(/-/g,'')===key)hit(w,[x],2)})});
+    Object.entries(DISCW).forEach(([d,ws])=>ws.forEach(w=>{const i=c.indexOf(' '+w+' ');if(i>=0&&i<negAt)discs.add(d)}))});
+  neg.forEach(x=>pos.delete(x));const grimey=GRIMEY.some(g=>t.includes(' '+g+' '));
+  const STOP=new Set('something like make look want need with that this they them have from kind sort very really more less into just some what who can does done also want and the for but not someone looks style vibe vibes feel feeling energy maybe pretty'.split(' '));const words=norm(text).split(/[^a-z0-9&-]+/).filter(w=>w.length>3&&!STOP.has(w));return{pos,neg,discs,grimey,words}}
+const ALL_TAGS=[...new Set(ALL.flatMap(a=>a.t))];
+function lookScore(a,L,w,vt){let s=0;a.t.forEach(t=>{if(L.pos.has(t))s+=L.pos.get(t)*3;if(L.neg.has(t))s-=4});
+  const hay=' '+norm([a.n,a.k||''].join(' ')).replace(/[^a-z0-9&]+/g,' ')+' ';L.words.forEach(x=>{if(hay.includes(' '+x+' '))s+=4});
+  if(s<=0)return 0;if(L.discs.has(a.d))s+=2.5;s+=(score(a,w,vt))*.25;if(L.grimey)s+=a.g/25;if(me.passes.includes(a.id))s-=3;return s}
+function localAnswer(text){const L=readLook(text);const w=weights(),vt=vibeTags();
+  const scored=ALL.map(a=>({a,s:lookScore(a,L,w,vt)})).filter(x=>x.s>0).sort((x,y)=>y.s-x.s);
+  const top=[...L.pos.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,8);
+  let picks=[];['Styling','Hair','Makeup'].forEach(d=>picks.push(...scored.filter(x=>x.a.d===d).slice(0,L.discs.size?(L.discs.has(d)?4:1):2)));picks.sort((x,y)=>y.s-x.s);
+  return{top,neg:[...L.neg].slice(0,4),discs:[...L.discs],picks:picks.map(x=>({id:x.a.id,why:whyLocal(x.a,L)})),all:scored.map(x=>x.a)}}
+function whyLocal(a,L){const m=a.t.filter(t=>L.pos.has(t)).slice(0,3);return(m.length?'Matches '+m.join(', ')+'. ':'')+a.v}
+let chatHist=[];
+function bubble(cls,txt){const b=el('div','msg '+cls);if(txt)b.textContent=txt;$('chatlog').append(b);$('chatlog').scrollTop=1e9;return b}
+function resultItem(a,why){const it=el('div','ri');const sw=el('div','sw',initials(a.n));sw.style.setProperty('--face',face(a));
+  if(PHOTOS[a.id]&&PHOTOS[a.id][0]){const im=el('img','ph');im.src=PHOTOS[a.id][0];im.alt='';sw.textContent='';sw.append(im)}
+  const t=el('div','t');t.append(el('em',null,(a.d+' · '+a.c).toUpperCase()+(a.gw?' · ✧ WORKED WITH GRIMES':a.r?' · ★ MITCHELL PICK':'')),el('b',null,a.n),el('small',null,why||a.v));t.onclick=()=>{closeChat();openProfile(a)};
+  const ac=el('div','acts2');const on=liked().includes(a.id);const lk=el('button',on?'on':'',on?'♥':'♡');lk.type='button';lk.title='Like';lk.setAttribute('aria-label','Like '+a.n);
+  lk.onclick=()=>{const now=!liked().includes(a.id);const ap=activeP();if(now&&ap&&!ap.ids.includes(a.id))ap.ids.push(a.id);setTaste(a.id,now?'like':'clear');lk.className=now?'on':'';lk.textContent=now?'♥':'♡';toast(now?(ap?'♥ Saved to '+ap.name:'♥ Added to your shortlist'):'Unliked')};
+  const pv=el('button',null,'↗');pv.type='button';pv.title='See their work';pv.setAttribute('aria-label','See '+a.n+"'s work");pv.onclick=()=>window.open(workUrl(a),'_blank','noopener');
+  ac.append(lk,pv);it.append(sw,t,ac);return it}
+function renderAnswer(b,r,label){b.textContent='';
+  if(r.read)b.append(el('p','read',r.read));
+  if(r.top&&r.top.length){b.append(el('span','lbl','READING THAT AS'));const tg=el('div','tags');r.top.forEach(x=>tg.append(el('span','tag hit',x)));(r.neg||[]).forEach(x=>tg.append(el('span','tag','not '+x)));b.append(tg)}
+  const ps=(r.picks||[]).map(p=>({a:BY[p.id],why:p.why})).filter(p=>p.a);
+  if(!ps.length){b.append(el('p','read',"I couldn't place that one yet. Try a mood (dreamy, dark, unhinged), a reference (Dune, anime, 90s), a colour or finish (chrome, glossy, pastel), or which part: hair, makeup or styling."));return}
+  const res=el('div','res');ps.forEach(p=>res.append(resultItem(p.a,p.why)));b.append(res);
+  const more=el('div','more');const ids=new Set((r.all&&r.all.length?r.all:ps.map(p=>p.a)).map(a=>a.id));
+  const sw=el('button','pill hot','SWIPE ALL '+ids.size+' MATCHES →');sw.type='button';sw.onclick=()=>{deckFilter={ids,tags:new Set(r.top||[]),label:label.slice(0,40)};closeChat();show('swipe');renderStack()};more.append(sw);
+  const ap=activeP();if(ap){const ad=el('button','pill ghost','+ ADD ALL TO '+ap.name.toUpperCase());ad.type='button';ad.onclick=()=>{ps.forEach(p=>{if(!ap.ids.includes(p.a.id))ap.ids.push(p.a.id)});save();renderAll();toast('Added '+ps.length+' to '+ap.name)};more.append(ad)}
+  b.append(more);$('chatlog').scrollTop=1e9}
+async function ask(text){text=text.trim().slice(0,600);if(!text)return;bubble('me',text);$('chatQ').value='';const sug=$('chatlog').querySelector('.chatsug');if(sug)sug.remove();
+  const local=localAnswer(text);const b=bubble('bot');
+  if(sample){const ty=el('span','typing','READING YOUR DESCRIPTION');b.append(ty);
+    const ctx=chatHist.slice(-4).map(h=>'Earlier she asked: '+h).join('\n');
+    const prompt=`You help the musician Grimes find glam artists (stylists, hair, makeup) from a fixed list. She described what she wants in her own words. Match it to the artists below using only their tags, descriptions and credits. Don't invent credits. Respect anything she says she doesn't want, and any discipline she names.
+${ctx}
+Her description: """${text}"""
+Her taste so far: liked ${liked().map(i=>BY[i]&&BY[i].n).filter(Boolean).slice(0,15).join(', ')||'nothing yet'}; passed ${me.passes.length} artists.
+ARTISTS (id | name | discipline | vibe tags | description | known for):
+${ALL.map(a=>`${a.id} | ${a.n} | ${a.d} | ${a.t.join(', ')} | ${a.v} | ${a.k||''}${a.gw?' | worked with Grimes':''}`).join('\n')}
+Reply with only JSON: {"read":"one or two warm, specific sentences reflecting back the look she means","tags":["3-6 vibe tags from the list that capture it"],"picks":[{"id":"artist id","why":"under 20 words, specific to her description"}]} Give 4 to 8 picks, best first.`;
+    try{const r=await sample.json(prompt,{modelTier:'default',cache:false});const picks=Array.isArray(r&&r.picks)?r.picks.filter(p=>p&&typeof p.id==='string'&&BY[p.id]).slice(0,8).map(p=>({id:p.id,why:String(p.why||'').slice(0,200)})):[];
+      if(picks.length){const tags=Array.isArray(r.tags)?r.tags.filter(x=>typeof x==='string').slice(0,6):local.top;
+        const all=[...new Set([...picks.map(p=>BY[p.id]),...local.all])];renderAnswer(b,{read:typeof r.read==='string'?r.read.slice(0,400):'',top:tags,neg:local.neg,picks,all},text);chatHist.push(text);return}}catch(e){}
+  }
+  renderAnswer(b,{read:local.top.length?(local.discs.length?'Leaning '+local.discs.join(' + ').toLowerCase()+', since you mentioned it. ':'')+'Here’s who fits best:':'',...local},text);chatHist.push(text)}
+function openChat(){$('chat').hidden=false;if(!$('chatlog').children.length){bubble('bot',"Tell me the look in your own words: a mood, a reference, a character, an era, what you don't want. I'll find who can do it.");
+    const sg=el('div','chatsug');['Elf queen meets cyberpunk','Dune but make it soft and dewy','90s grunge hair, no heavy makeup','Anime villain for a music video','Chrome and pearls, red carpet but weird','Victorian goth, black lace, pale skin'].forEach(x=>{const c=el('button','chip',x);c.type='button';c.onclick=()=>ask(x);sg.append(c)});$('chatlog').append(sg)}
+  setTimeout(()=>$('chatQ').focus(),50)}
+function closeChat(){$('chat').hidden=true}
+$('askFab').onclick=openChat;$('askInline').onclick=openChat;$('chatX').onclick=closeChat;$('chat').addEventListener('click',e=>{if(e.target.id==='chat')closeChat()});
+$('chatForm').onsubmit=e=>{e.preventDefault();ask($('chatQ').value)};
+$('chatQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask($('chatQ').value)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeChat()});
 
 // ---------- persistence
 let saving=Promise.resolve(),saveTimer=null;
@@ -877,7 +999,7 @@ $('sysCount').textContent=ALL.length;
 let PHOTOS={};
 fetch('photos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{if(j&&typeof j==='object'){for(const k in j){if(BY[k]&&Array.isArray(j[k]))PHOTOS[k]=j[k].filter(u=>typeof u==='string'&&/^photos\/[\w.\/-]+$/.test(u))}renderStack()}}).catch(()=>{});
 try{const l=JSON.parse(localStorage.getItem('glam-taste')||'null');if(l)me=clean(l)}catch(e){}
-try{if(location.search&&/^https?:$/.test(location.protocol))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+try{if(location.search&&/^https?:$/.test(location.protocol))window.history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
 syncVibes();renderStack();renderAll();readShared();
 (async()=>{
   if(!window.claude||!claude.use)return;
