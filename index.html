@@ -877,6 +877,7 @@ $('sysCount').textContent=ALL.length;
 let PHOTOS={};
 fetch('photos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{if(j&&typeof j==='object'){for(const k in j){if(BY[k]&&Array.isArray(j[k]))PHOTOS[k]=j[k].filter(u=>typeof u==='string'&&/^photos\/[\w.\/-]+$/.test(u))}renderStack()}}).catch(()=>{});
 try{const l=JSON.parse(localStorage.getItem('glam-taste')||'null');if(l)me=clean(l)}catch(e){}
+try{if(location.search&&/^https?:$/.test(location.protocol))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
 syncVibes();renderStack();renderAll();readShared();
 (async()=>{
   if(!window.claude||!claude.use)return;
