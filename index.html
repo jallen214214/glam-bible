@@ -220,6 +220,35 @@ select{font:600 13px var(--body);color:var(--ink);background:var(--panel2);borde
 .ov .big{font-family:var(--blackletter);font-size:clamp(50px,13vw,84px);line-height:1;margin:0 0 10px;color:var(--ink);
   text-shadow:3px 0 0 rgba(255,62,165,.9),-3px 0 0 rgba(59,232,216,.8),0 0 40px rgba(255,62,165,.5)}
 .ov p{margin:0 0 18px;font-size:16px;color:var(--ink)}
+.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.face.hasph .ini,.face.hasph svg.sigil,.face.hasph .holo,.face.hasph .scan{display:none}
+.face.hasph::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent,rgba(7,6,11,.85));pointer-events:none}
+.face.hasph .gm,.face.hasph .because{z-index:2}
+.pbars{position:absolute;left:10px;right:10px;top:6px;display:flex;gap:4px;z-index:3}
+.pbars i{flex:1;height:3px;background:rgba(255,255,255,.35)} .pbars i.on{background:#fff}
+.info{position:absolute;right:10px;bottom:34px;z-index:4;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:rgba(7,6,11,.55);color:#fff;font:700 17px var(--body);cursor:pointer;display:grid;place-items:center}
+.info:hover{border-color:var(--cyan);color:var(--cyan)}
+.nophoto{position:absolute;left:12px;top:44px;font:600 12px var(--body);color:#fff;background:rgba(7,6,11,.55);padding:4px 8px}
+.sheet{position:fixed;inset:0;z-index:78;background:rgba(5,3,9,.78);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheetbox{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-bottom:0;padding:0 0 calc(18px + env(safe-area-inset-bottom,0px));animation:up .3s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheethead{position:sticky;top:0;z-index:2}
+.shero{position:relative;aspect-ratio:4/5;max-width:100%;background:var(--face);overflow:hidden}
+.shero .ini{position:absolute;inset:0;display:grid;place-items:center}
+.sbody{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.sbody h2{margin:0;font-family:var(--elvish);font-weight:600;font-size:28px;line-height:1.1}
+.sbody .lbl{margin-top:4px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.pgrid img{width:100%;aspect-ratio:1;object-fit:cover;display:block;cursor:pointer}
+.links{display:flex;flex-direction:column;gap:6px}
+.links a{color:var(--cyan);font:600 14px var(--body);text-decoration:none;border:1px solid var(--line2);padding:10px 12px}
+.links a:hover{border-color:var(--cyan)}
+.sacts{display:flex;gap:8px;padding:0 18px}
+.sacts .mini{padding:12px 6px}
+.close{position:absolute;right:10px;top:10px;z-index:3;width:38px;height:38px;border-radius:50%;border:0;background:rgba(7,6,11,.65);color:#fff;font-size:18px;cursor:pointer}
+.gwhy{font-size:13.5px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.sheetbox{animation:none}}
 @media (prefers-reduced-motion:reduce){.crt,.sys .dot{animation:none}.card,.flip,.toast,.sky{transition:none}.card.enter,.tile,.ov{animation:none}.p{display:none}}
 </style>
 
@@ -265,7 +294,7 @@ select{font:600 13px var(--body);color:var(--ink);background:var(--panel2);borde
       <span class="ctl like"><button class="round like" id="like" type="button" aria-label="Like" title="Like (→)">♥</button>Like</span>
       <span class="ctl"><a class="round small" id="peek" aria-label="View their work" title="View work (V)" target="_blank" rel="noopener">↗</a>Their work</span>
     </div>
-    <p class="hint">Or swipe the card: right to like, left to pass, up if you're obsessed.</p>
+    <p class="hint">Tap the card (or ⓘ) for their full profile. Swipe right to like, left to pass, up if obsessed.</p>
   </section>
 
   <!-- SEARCH -->
@@ -317,6 +346,7 @@ select{font:600 13px var(--body);color:var(--ink);background:var(--panel2);borde
   </section>
   <span class="status" id="status"></span>
 </div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Artist profile"><div class="sheetbox" id="sheetbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="overlay" id="intro" hidden><div class="ov"><div class="big">Hi Grimes</div><p>135 stylists, hair and makeup artists. Here's how it works:</p>
 <div class="steps"><div><b>1</b><span>Tap an aesthetic or two at the top.</span></div><div><b>2</b><span>Swipe: right to like, left to pass, up if you're obsessed.</span></div><div><b>3</b><span>Open <strong>Squad</strong> to meet your dream team, or <strong>Search</strong> to find a vibe.</span></div></div>
@@ -389,7 +419,7 @@ function burst(kind,x,y){if(REDUCE)return;const fx=$('fx');const set=kind==='sta
 let tTimer;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tTimer);tTimer=setTimeout(()=>t.classList.remove('on'),2400)}
 function overlay(big,txt,btn,cb){$('ovBig').textContent=big;$('ovTxt').textContent=txt;$('ovBtn').textContent=btn||'KEEP GOING';$('overlay').hidden=false;$('ovBtn').onclick=()=>{$('overlay').hidden=true;cb&&cb()};$('ovBtn').focus()}
 $('overlay').addEventListener('click',e=>{if(e.target.id==='overlay')$('overlay').hidden=true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('overlay').hidden=true;$('intro').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('overlay').hidden=true;$('intro').hidden=true;closeProfile()}});
 
 // ---------- taste model (tags)
 function weights(){const w={};const add=(id,v)=>{const a=BY[id];if(!a)return;[...a.t,'d:'+a.d].forEach(f=>w[f]=(w[f]||0)+v)};
@@ -409,8 +439,12 @@ function queue(){const s=seen(),w=weights(),vt=vibeTags();return ALL.filter(a=>!
 const stage=$('stage');
 function card(a,top,hits){
   const c=el('article','card'+(a.r?' rec':'')+(a.gw?' gw':'')+(top?' top enter':''));c.dataset.id=a.id;
-  const f=el('div','face');f.style.setProperty('--face',face(a));
+  const f=el('div','face');f.style.setProperty('--face',face(a));const ps=PHOTOS[a.id]||[];
+  if(ps.length){f.classList.add('hasph');const img=el('img','ph');img.alt='Work by '+a.n;img.src=ps[0];img.draggable=false;f.append(img);
+    const bars=el('div','pbars');ps.forEach((_,i)=>{const b=el('i');if(!i)b.className='on';bars.append(b)});f.append(bars);c.dataset.pi='0'}
   f.append(sigil(a),el('div','holo'),el('div','scan'),el('span','disc','◈ '+a.d.toUpperCase()),el('span','ini',initials(a.n)));
+  if(!ps.length&&top)f.append(el('span','nophoto','Photos coming soon'));
+  const ib=el('button','info','i');ib.type='button';ib.setAttribute('aria-label','Open '+a.n+"'s profile");ib.addEventListener('pointerdown',e=>e.stopPropagation());ib.onclick=e=>{e.stopPropagation();openProfile(a)};f.append(ib);
   const bd=el('div','badges');if(a.gw)bd.append(el('span','badge gw','✧ Worked with Grimes'));if(a.r)bd.append(el('span','badge rec','★ Mitchell pick'));f.append(bd);
   const b=top&&because(a);if(b)f.append(el('span','because',b));
   const gm=el('div','gm');gm.append(segs(a.g),el('span',null,gWord(a.g)));f.append(gm);
@@ -420,6 +454,35 @@ function card(a,top,hits){
   if(a.k&&a.cf!=='L')m.append(knownLine(a));
   if(a.cf==='L')m.append(el('span','thin','Not much info online. Tap “Their work” to judge.'));
   c.append(f,m);return c}
+function tapCard(c,e){const a=BY[c.dataset.id];const ps=PHOTOS[a.id]||[];const r=c.querySelector('.face').getBoundingClientRect();
+  if(e&&e.clientY>r.bottom){openProfile(a);return}
+  if(ps.length<2){openProfile(a);return}
+  let i=+c.dataset.pi||0;i=(e&&e.clientX<r.left+r.width/2)?Math.max(0,i-1):Math.min(ps.length-1,i+1);c.dataset.pi=i;
+  c.querySelector('.ph').src=ps[i];[...c.querySelectorAll('.pbars i')].forEach((b,j)=>b.className=j===i?'on':'')}
+const GRIMESTAGS=['avant-garde','otherworldly','ethereal','angelic','futuristic','surreal','sculptural','wigs','goth','soft-goth','black-metal','new-romantic','punk','ugly-pretty','theatrical','drag','club-kid','prosthetics','insect','metallic','experimental','transformative','subculture','fantasy','k-pop','conceptual'];
+function openProfile(a){const B=$('sheetbox');B.textContent='';const ps=PHOTOS[a.id]||[];
+  const hero=el('div','shero');hero.style.setProperty('--face',face(a));
+  if(ps.length){const im=el('img','ph');im.src=ps[0];im.alt='Work by '+a.n;hero.append(im)}else{hero.append(sigil(a),el('div','scan'),el('span','ini',initials(a.n)))}
+  const cl=el('button','close','✕');cl.type='button';cl.setAttribute('aria-label','Close profile');cl.onclick=closeProfile;hero.append(cl);B.append(hero);
+  const sb=el('div','sbody');sb.append(el('span','city',(a.d+' · '+a.c).toUpperCase()),el('h2',null,a.n));
+  const bd=el('div','chips');if(a.gw)bd.append(el('span','badge gw','✧ '+a.gw));if(a.r)bd.append(el('span','badge rec','★ Mitchell pick'));if(bd.children.length)sb.append(bd);
+  sb.append(el('div','vline',a.v));
+  if(ps.length>1){sb.append(el('span','lbl','THEIR WORK'));const g=el('div','pgrid');ps.forEach((u,i)=>{const im=el('img');im.src=u;im.alt='Work by '+a.n+' '+(i+1);im.loading='lazy';im.onclick=()=>{hero.querySelector('.ph').src=u;$('sheetbox').scrollTo({top:0,behavior:'smooth'})};g.append(im)});sb.append(g)}
+  else if(!ps.length)sb.append(el('div','gwhy','No photos added yet. Use the links below to see their portfolio.'));
+  sb.append(el('span','lbl','THE VIBE'),tagRow(a,new Set(GRIMESTAGS.filter(t=>a.t.includes(t))),20));
+  const gm=GRIMESTAGS.filter(t=>a.t.includes(t));sb.append(el('div','gwhy',a.gw?'Has already worked with Grimes.':gm.length?`Grimes match: ${gWord(a.g)}, because their work is ${gm.slice(0,3).join(', ')}.`:'Grimes match: less her usual vibe. More classic or polished.'));
+  if(a.k){sb.append(el('span','lbl','WORKED WITH'),el('div',null,a.k))}
+  sb.append(el('span','lbl','SEE MORE'));const L=el('div','links');
+  const u=safeUrl(a.u);if(u){const l=el('a',null,(/instagram/.test(u)?'Instagram ':'Portfolio ')+(a.h&&a.h.startsWith('@')?a.h:'')+' ↗');l.href=u;l.target='_blank';l.rel='noopener';L.append(l)}
+  const gq=el('a',null,'Google image search: '+a.n+' '+a.d.toLowerCase()+' ↗');gq.href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent('"'+a.n+'" '+(a.d==='Styling'?'stylist':a.d==='Hair'?'hair stylist':'makeup artist'));gq.target='_blank';gq.rel='noopener';L.append(gq);
+  sb.append(L);sb.append(el('div','gwhy','Source: '+a.via+(a.cf==='L'?' · limited public info':'')));B.append(sb);
+  const acts=el('div','sacts');const on=liked().includes(a.id);
+  const n=el('button','mini','✕ PASS');n.type='button';n.onclick=()=>{closeProfile();if(stage.querySelector('.card.top')?.dataset.id===a.id)decide('pass');else setTaste(a.id,'pass')};
+  const s=el('button','mini','✧ OBSESSED');s.type='button';s.onclick=()=>{closeProfile();if(stage.querySelector('.card.top')?.dataset.id===a.id)decide('star');else setTaste(a.id,'star')};
+  const l=el('button','mini'+(on?' on':''),on?'♥ LIKED':'♥ LIKE');l.type='button';l.onclick=()=>{closeProfile();if(stage.querySelector('.card.top')?.dataset.id===a.id)decide('like');else setTaste(a.id,'like')};
+  acts.append(n,s,l);B.append(acts);$('sheet').hidden=false;B.scrollTop=0;cl.focus()}
+function closeProfile(){$('sheet').hidden=true}
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeProfile()});
 function tagRow(a,hits,max){const r=el('div','tags');const order=[...a.t].sort((x,y)=>(hits&&hits.has(y)?1:0)-(hits&&hits.has(x)?1:0));
   order.slice(0,max).forEach(t=>r.append(el('span','tag'+(hits&&hits.has(t)?' hit':''),t)));return r}
 function shortK(k){return k.split(/[,;]/).slice(0,2).join(',').trim()}
@@ -447,7 +510,8 @@ function attachDrag(c){
     if(!down||e.pointerId!==pid)return;dx=e.clientX-x0;dy=e.clientY-y0;c.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/16}deg)`;
     const up=dy<-60&&Math.abs(dy)>Math.abs(dx);S.like.style.opacity=up?0:Math.max(0,Math.min(1,dx/90));S.nope.style.opacity=up?0:Math.max(0,Math.min(1,-dx/90));S.obs.style.opacity=up?Math.min(1,(-dy-60)/70):0});
   c.addEventListener('pointerdown',e=>{if(e.button!==0)return;down=true;pid=e.pointerId;x0=e.clientX;y0=e.clientY;dx=dy=0;c.setPointerCapture(pid);c.classList.add('dragging');c.classList.remove('enter')});
-  const end=()=>{if(!down)return;down=false;c.classList.remove('dragging');
+  const end=e=>{if(!down)return;down=false;c.classList.remove('dragging');
+    if(Math.abs(dx)<6&&Math.abs(dy)<6){c.style.transform='';tapCard(c,e);return}
     if(dy<-110&&Math.abs(dy)>Math.abs(dx))decide('star');else if(dx>100)decide('like');else if(dx<-100)decide('pass');else{c.style.transform='';Object.values(S).forEach(s=>s.style.opacity=0)}};
   c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
 }
@@ -474,7 +538,7 @@ function moment(id,dir){const a=BY[id];const n=seen().size;if(dir==='pass')strea
 $('like').onclick=()=>decide('like');$('nope').onclick=()=>decide('pass');$('star').onclick=()=>decide('star');
 $('undo').onclick=()=>{const h=history.pop();if(!h)return;setTaste(h.id,'clear');renderStack();toast('Undone')};
 $('fpillX').onclick=()=>{deckFilter=null;renderStack()};
-document.addEventListener('keydown',e=>{if(!$('overlay').hidden||!$('intro').hidden||$('p-swipe').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+document.addEventListener('keydown',e=>{if(!$('overlay').hidden||!$('intro').hidden||!$('sheet').hidden||$('p-swipe').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   const k=e.key;if(k==='ArrowRight')decide('like');else if(k==='ArrowLeft')decide('pass');else if(k==='ArrowUp')decide('star');else if(k==='z'||k==='Backspace')$('undo').click();else if(k==='v'){const p=$('peek');if(p.href)p.click()}else return;e.preventDefault()});
 
 function discChips(host,get,set){['All','Styling','Hair','Makeup'].forEach(d=>{const b=el('button','chip',d);b.type='button';b.dataset.d=d;b.setAttribute('aria-pressed',d===get());
@@ -517,7 +581,7 @@ $('qswipe').onclick=()=>{if(!lastResults.length)return;deckFilter={ids:new Set(l
 function tile(a,hits,withTags,why){
   const p=el('div','tile'+(a.r?' rec':'')+(a.gw?' gw':''));const r1=el('div','row1');const sw=el('div','sw',initials(a.n));sw.style.setProperty('--face',face(a));
   const t=el('div','t');t.append(el('b',null,a.n),el('small',null,(a.d+' · '+a.c).toUpperCase()));
-  r1.append(sw,t);p.append(r1);
+  r1.append(sw,t);r1.style.cursor='pointer';r1.onclick=()=>openProfile(a);if(PHOTOS[a.id]&&PHOTOS[a.id][0]){const im=el('img','ph');im.src=PHOTOS[a.id][0];im.alt='';sw.textContent='';sw.append(im)}p.append(r1);
   const body=el('div','body');
   if(a.gw)body.append(el('span','thin','✧ '+a.gw));else if(a.r)body.append(el('span','thin','★ Mitchell pick'));
   if(why)body.append(el('div','why',why));else body.append(el('div',null,a.v));if(withTags)body.append(tagRow(a,hits,3));
@@ -607,6 +671,8 @@ function clean(v){const arr=x=>Array.isArray(x)?x.filter(i=>typeof i==='string')
   return{ids:arr(v&&v.ids),stars:arr(v&&v.stars),passes:arr(v&&v.passes),vibes,persona:p}}
 
 $('sysCount').textContent=ALL.length;
+let PHOTOS={};
+fetch('photos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{if(j&&typeof j==='object'){for(const k in j){if(BY[k]&&Array.isArray(j[k]))PHOTOS[k]=j[k].filter(u=>typeof u==='string'&&/^photos\/[\w.\/-]+$/.test(u))}renderStack()}}).catch(()=>{});
 try{const l=JSON.parse(localStorage.getItem('glam-taste')||'null');if(l)me=clean(l)}catch(e){}
 syncVibes();renderStack();renderAll();
 (async()=>{
