@@ -1,0 +1,632 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>Glam Bible Swipe</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Cinzel:wght@500;600;700&family=Silkscreen:wght@400;700&family=Chakra+Petch:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a "glam OS" for Grimes — CRT-lit dark desktop, pixel UI chrome, elvish capitals, hot pink + Miku turquoise.
+   Tabs: Swipe (trading-card stack) · Search (vibe search grid) · Squad (dream-team reveal) · For you (Claude picks) · Shortlist (shared). */
+:root{
+  --void:#07060B; --panel:#110E18; --panel2:#18131F; --line:#2B2338; --line2:#3D3150;
+  --ink:#F3EEF9; --muted:#9E94B2; --dim:#6B6180;
+  --pink:#FF3EA5; --cyan:#3BE8D8; --violet:#A07CFF; --gold:#EBC47E; --red:#FF5A6E;
+  --blackletter:"Pirata One","UnifrakturMaguntia","Old English Text MT",serif;
+  --elvish:"Cinzel","Trajan Pro",Georgia,serif;
+  --pixel:"Silkscreen","Press Start 2P",ui-monospace,monospace;
+  --body:"Chakra Petch",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--void);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;overflow-x:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--void);z-index:80}
+.sky{position:fixed;inset:-10%;z-index:0;pointer-events:none;transition:background 1.2s ease;
+  background:radial-gradient(38% 32% at 18% 12%, hsl(var(--hue,320) 95% 60% / .20), transparent 70%),
+             radial-gradient(40% 36% at 85% 80%, hsl(174 80% 55% / .14), transparent 70%),
+             radial-gradient(60% 50% at 50% 110%, hsl(262 90% 60% / .16), transparent 70%)}
+.crt{position:fixed;inset:0;z-index:90;pointer-events:none;
+  background:repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+             radial-gradient(120% 90% at 50% 50%, transparent 60%, rgba(0,0,0,.55));mix-blend-mode:screen;animation:flick 6s steps(1) infinite}
+@keyframes flick{0%,96%{opacity:1}97%{opacity:.85}98%{opacity:1}}
+.wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding-block:16px 56px;display:flex;flex-direction:column;gap:14px}
+/* header */
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sys{font:400 10px var(--pixel);letter-spacing:.08em;color:var(--cyan);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sys .dot{width:7px;height:7px;background:var(--cyan);box-shadow:0 0 10px var(--cyan);display:inline-block;animation:blink 1.4s steps(1) infinite}
+@keyframes blink{50%{opacity:.2}}
+h1{margin:4px 0 0;font-family:var(--blackletter);font-weight:400;font-size:clamp(46px,11vw,84px);line-height:.9;letter-spacing:.01em;
+  text-shadow:2px 0 0 rgba(255,62,165,.85),-2px 0 0 rgba(59,232,216,.75),0 0 28px rgba(255,62,165,.35)}
+.sub{font:400 11px var(--pixel);color:var(--muted);letter-spacing:.06em;margin-top:6px}
+.hud{display:flex;gap:14px;align-items:center;font:400 11px var(--pixel);color:var(--muted)}
+.hud b{color:var(--ink);font-weight:400}
+.hud .heart b{color:var(--pink)} .hud .star b{color:var(--gold)}
+.ring{width:48px;height:48px;flex:0 0 48px}
+.ring circle{fill:none;stroke-width:4}
+.ring .bgc{stroke:var(--line2)} .ring .fg{stroke:var(--cyan);transition:stroke-dashoffset .5s;filter:drop-shadow(0 0 4px var(--cyan))}
+.ring text{fill:var(--ink);font:400 9px var(--pixel)}
+/* window chrome */
+.win{background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line2);position:relative;backdrop-filter:blur(6px)}
+.win::before,.win::after{content:"";position:absolute;width:10px;height:10px;border:2px solid var(--cyan);pointer-events:none}
+.win::before{left:-3px;top:-3px;border-right:0;border-bottom:0}
+.win::after{right:-3px;bottom:-3px;border-left:0;border-top:0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line2);
+  background:linear-gradient(90deg,rgba(255,62,165,.16),rgba(160,124,255,.10) 50%,rgba(59,232,216,.12));font:400 10px var(--pixel);letter-spacing:.06em;color:var(--ink)}
+.bar .x{color:var(--muted)}
+.tabs{display:flex;gap:0;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;border-right:1px solid var(--line2);background:transparent;color:var(--muted);font:400 12px var(--pixel);letter-spacing:.05em;padding:12px 16px;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--pink);color:#12030B}
+.tab .n{opacity:.85}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.panel[hidden]{display:none}
+/* chips */
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);background:var(--panel2);color:var(--ink);font:600 12.5px var(--body);padding:7px 11px;cursor:pointer;transition:transform .12s,border-color .2s}
+.chip:hover{border-color:var(--cyan)}
+.chip:active{transform:scale(.95)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--void);border-color:var(--ink)}
+.chip.vibe[aria-pressed="true"]{background:var(--pink);border-color:var(--pink);color:#12030B;box-shadow:0 0 16px rgba(255,62,165,.45)}
+.lbl{font:400 10px var(--pixel);letter-spacing:.08em;color:var(--muted)}
+.vibe{padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.vibe .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.vibe h2{margin:0;font-family:var(--elvish);font-weight:600;font-size:18px;letter-spacing:.04em}
+.linkbtn{border:0;background:none;color:var(--cyan);font:400 10px var(--pixel);cursor:pointer;padding:4px 0}
+.filterpill{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--cyan);color:var(--cyan);font:600 12px var(--body);padding:6px 10px;align-self:flex-start}
+.filterpill[hidden]{display:none}
+.filterpill button{border:0;background:none;color:var(--cyan);font-size:14px;cursor:pointer;padding:0 2px}
+/* card */
+.stage{position:relative;height:min(620px,76vh);max-width:380px;width:100%;margin:10px auto 0;perspective:1200px}
+.card{position:absolute;inset:0;background:var(--panel);border:1px solid var(--line2);overflow:hidden;display:flex;flex-direction:column;
+  touch-action:none;user-select:none;will-change:transform;transition:transform .45s cubic-bezier(.2,.9,.25,1.15),opacity .35s;
+  box-shadow:0 20px 60px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.02)}
+.card.rec{border-color:var(--gold)}
+.card.gw{border-color:var(--cyan);box-shadow:0 0 30px -6px rgba(59,232,216,.45),0 20px 60px -20px rgba(0,0,0,.8)}
+.card.top{cursor:grab}
+.card.enter{animation:pop .45s cubic-bezier(.2,.9,.25,1.3)}
+@keyframes pop{from{transform:scale(.92) translateY(14px)}}
+.card.dragging{transition:none;cursor:grabbing}
+.face{position:relative;flex:1 1 auto;min-height:150px;display:grid;place-items:center;overflow:hidden;background:var(--face)}
+.face svg.sigil{position:absolute;inset:0;width:100%;height:100%;opacity:.55;mix-blend-mode:screen}
+.holo{position:absolute;inset:-30%;pointer-events:none;mix-blend-mode:color-dodge;opacity:.42;
+  background:conic-gradient(from calc(var(--mx,.5)*360deg) at calc(var(--mx,.5)*100%) calc(var(--my,.4)*100%),#ff3ea5,#3be8d8,#a07cff,#fff1a8,#ff3ea5);filter:blur(22px)}
+.scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+.ini{position:relative;font-family:var(--elvish);font-weight:600;font-size:clamp(84px,24vw,118px);line-height:1;color:#fff;letter-spacing:.02em;
+  text-shadow:3px 0 0 rgba(255,62,165,.7),-3px 0 0 rgba(59,232,216,.65),0 0 40px rgba(0,0,0,.4)}
+.disc{position:absolute;left:12px;top:10px;font:400 11px var(--pixel);letter-spacing:.08em;color:#fff;background:rgba(7,6,11,.55);padding:4px 7px}
+.badges{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.badge{font:700 12px var(--body);padding:4px 8px;color:#12030B}
+.badge.rec{background:var(--gold)} .badge.gw{background:var(--cyan)}
+.gm{position:absolute;left:12px;right:12px;bottom:10px;display:flex;align-items:center;gap:8px;font:700 12.5px var(--body);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.gm .segs{display:flex;gap:3px}
+.gm .segs i{width:14px;height:8px;background:rgba(255,255,255,.18);display:block}
+.gm .segs i.on{background:var(--pink);box-shadow:0 0 8px var(--pink)}
+.because{position:absolute;left:12px;right:12px;bottom:30px;background:rgba(7,6,11,.72);color:var(--ink);font:600 12px var(--body);padding:6px 9px;border-left:2px solid var(--cyan)}
+.stamp{position:absolute;font:400 22px var(--pixel);letter-spacing:.04em;padding:6px 12px;border:3px solid currentColor;opacity:0;pointer-events:none;background:rgba(7,6,11,.6)}
+.stamp.like{left:16px;top:44px;color:var(--pink);transform:rotate(-12deg)}
+.stamp.nope{right:16px;top:44px;color:var(--muted);transform:rotate(12deg)}
+.stamp.obs{left:50%;top:42%;transform:translate(-50%,-50%);color:var(--gold);white-space:nowrap}
+.meta{padding:12px 16px 14px;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line2)}
+.city{font:400 11px var(--pixel);letter-spacing:.08em;color:var(--cyan)}
+.meta h3{margin:0;font-family:var(--elvish);font-weight:600;font-size:24px;line-height:1.1;letter-spacing:.02em;text-wrap:balance}
+.vline{font-size:15.5px;line-height:1.35;color:var(--ink);opacity:.92}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font:600 12px var(--body);color:var(--muted);border:1px solid var(--line2);padding:2px 7px;text-transform:lowercase}
+.tag.hit{color:#12030B;background:var(--cyan);border-color:var(--cyan)}
+.known{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.known .kf{color:var(--ink);font-weight:600}
+.thin{font:600 12px var(--body);color:var(--gold)}
+/* controls */
+.controls{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:16px}
+.round{width:60px;height:60px;border:1px solid var(--line2);background:var(--panel);font-size:24px;cursor:pointer;display:grid;place-items:center;color:var(--ink);
+  transition:transform .12s,box-shadow .2s;text-decoration:none;clip-path:polygon(12% 0,88% 0,100% 12%,100% 88%,88% 100%,12% 100%,0 88%,0 12%)}
+.round:active{transform:scale(.88)}
+.round.like{color:var(--pink);border-color:var(--pink);background:rgba(255,62,165,.08)}
+.round.like:hover{box-shadow:inset 0 0 18px rgba(255,62,165,.5)}
+.round.star{color:var(--gold);border-color:var(--gold);width:52px;height:52px;font-size:20px}
+.round.small{width:44px;height:44px;font-size:16px;color:var(--muted)}
+.round:disabled,.round[aria-disabled="true"]{opacity:.3;cursor:default;pointer-events:none}
+.hint{text-align:center;font-size:13px;color:var(--muted);margin:10px 0 0}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px var(--body);color:var(--muted)}
+.ctl.like{color:var(--pink)} .ctl.star{color:var(--gold)}
+.done{position:absolute;inset:0;border:1px dashed var(--line2);display:grid;place-items:center;text-align:center;padding:24px;background:rgba(17,14,24,.7)}
+.done h3{font-family:var(--blackletter);font-weight:400;font-size:40px;margin:0 0 8px}
+.done p{color:var(--muted);margin:0 0 14px}
+.pill{border:1px solid var(--ink);background:var(--ink);color:var(--void);font:400 11px var(--pixel);letter-spacing:.05em;padding:12px 16px;cursor:pointer;transition:transform .12s}
+.pill:active{transform:scale(.96)}
+.pill.hot{background:var(--pink);border-color:var(--pink);color:#12030B;box-shadow:0 0 20px rgba(255,62,165,.45)}
+.pill.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
+.pill:disabled{opacity:.5;cursor:default}
+/* search */
+.searchbox{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.searchbox span{font:400 12px var(--pixel);color:var(--cyan)}
+.searchbox input{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font:600 18px var(--body);outline:none}
+.searchbox input::placeholder{color:var(--dim)}
+.searchmeta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.count{font:400 11px var(--pixel);color:var(--muted)}
+.group{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin-top:8px;border-bottom:1px solid var(--line2);padding-bottom:6px}
+.group h3{margin:0;font-family:var(--elvish);font-weight:600;font-size:20px}
+.group span{font:400 11px var(--pixel);color:var(--cyan)}
+.more{grid-column:1/-1;justify-self:start}
+select{font:600 13px var(--body);color:var(--ink);background:var(--panel2);border:1px solid var(--line2);padding:7px 9px;max-width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line2);min-width:0;animation:pop .35s ease-out both}
+.tile.rec{border-color:color-mix(in srgb,var(--gold) 60%,var(--line2))}
+.tile.gw{border-color:var(--cyan)}
+.tile .row1{display:flex;gap:12px;align-items:center;padding:12px 12px 8px}
+.sw{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;font-family:var(--elvish);font-weight:600;color:#fff;font-size:20px;background:var(--face);position:relative;overflow:hidden;
+  text-shadow:2px 0 0 rgba(255,62,165,.7),-2px 0 0 rgba(59,232,216,.6)}
+.tile .t{min-width:0;flex:1}
+.tile .t b{display:block;font-family:var(--elvish);font-weight:600;font-size:17px;line-height:1.15}
+.tile small{display:block;font:400 10.5px var(--pixel);color:var(--cyan);letter-spacing:.05em;margin-top:3px}
+.tile .body{padding:0 12px 10px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.tile .gmini{font:700 11px var(--body);color:var(--pink);white-space:nowrap}
+.acts{display:flex;gap:6px;padding:0 12px 12px;margin-top:auto}
+.mini{flex:1;border:1px solid var(--line2);background:transparent;color:var(--ink);font:700 13px var(--body);padding:9px 6px;cursor:pointer;text-align:center;text-decoration:none}
+.mini:hover{border-color:var(--cyan)}
+.mini.on{background:var(--pink);border-color:var(--pink);color:#12030B}
+.mini[aria-disabled="true"]{opacity:.35;pointer-events:none}
+.empty{padding:28px 12px;text-align:center;color:var(--muted)}
+/* squad / read */
+.sec{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.sec h2{margin:0;font-family:var(--blackletter);font-weight:400;font-size:clamp(34px,7vw,48px);line-height:1}
+.persona{font-family:var(--elvish);font-weight:600;font-size:20px;color:var(--pink);min-height:1.2em;letter-spacing:.03em}
+.muted{color:var(--muted);font-size:13.5px}
+.squad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.squad{grid-template-columns:1fr}}
+.slot{perspective:1000px;min-width:0;height:300px}
+@media (max-width:640px){.slot{height:160px}}
+.flip{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.9,.25,1.1)}
+.slot.shown .flip{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden;border:1px solid var(--line2)}
+.back{display:grid;place-items:center;background:repeating-linear-gradient(45deg,#1b1424 0 8px,#120d19 8px 16px);font:400 11px var(--pixel);color:var(--muted);letter-spacing:.08em}
+.front{transform:rotateY(180deg);background:var(--face);display:flex;flex-direction:column;justify-content:flex-end;padding:14px;color:#fff}
+.front .ini{position:absolute;inset:0;display:grid;place-items:center;font-size:96px;opacity:.9}
+@media (max-width:640px){.front .ini{font-size:62px;justify-content:end;padding-right:18px}}
+.front .l{position:relative;font:400 10px var(--pixel);letter-spacing:.06em}
+.front b{position:relative;font-family:var(--elvish);font-weight:600;font-size:22px;line-height:1.1;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.front .em{position:relative;font-size:13px}
+.front a{position:relative;color:#fff;font:400 10px var(--pixel);margin-top:6px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.why{color:var(--ink)}
+.sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.slitem{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line2);padding:10px 12px;min-width:0}
+.slitem .sw{width:42px;height:42px;flex-basis:42px;font-size:16px}
+.slitem .t{min-width:0;flex:1}
+.slitem b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slitem small{color:var(--muted);font-size:12px}
+.slitem a{font:400 10px var(--pixel);color:var(--cyan);text-decoration:none;white-space:nowrap}
+.slitem .x{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;padding:4px}
+.status{font:600 12px var(--body);color:var(--muted)}
+.vrow{display:flex;gap:10px;align-items:center;min-width:0}
+.vrow .lbl{flex:0 0 auto}
+.vscroll{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;padding:2px 0}
+.vscroll::-webkit-scrollbar{display:none}
+.vscroll .chip{white-space:nowrap}
+.steps{display:grid;gap:12px;text-align:left;margin:0 0 20px}
+.steps div{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.steps b{font:400 12px var(--pixel);color:#12030B;background:var(--cyan);padding:4px 8px;flex:0 0 auto}
+/* fx */
+.fx{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.p{position:absolute;font-size:20px;will-change:transform,opacity;animation:fly 1s ease-out forwards;font-family:var(--body)}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.6);opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;z-index:70;
+  background:var(--panel2);color:var(--ink);border:1px solid var(--pink);font:400 11px var(--pixel);letter-spacing:.04em;padding:12px 16px;max-width:calc(100vw - 32px);text-align:center;
+  transition:transform .35s cubic-bezier(.2,.9,.25,1.3),opacity .3s;box-shadow:0 0 24px rgba(255,62,165,.35)}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.overlay{position:fixed;inset:0;z-index:75;display:grid;place-items:center;background:rgba(5,3,9,.82);backdrop-filter:blur(8px);padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px))}
+.overlay[hidden]{display:none}
+.ov{text-align:center;max-width:440px;animation:pop .5s cubic-bezier(.2,.9,.25,1.3)}
+.ov .big{font-family:var(--blackletter);font-size:clamp(50px,13vw,84px);line-height:1;margin:0 0 10px;color:var(--ink);
+  text-shadow:3px 0 0 rgba(255,62,165,.9),-3px 0 0 rgba(59,232,216,.8),0 0 40px rgba(255,62,165,.5)}
+.ov p{margin:0 0 18px;font-size:16px;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.crt,.sys .dot{animation:none}.card,.flip,.toast,.sky{transition:none}.card.enter,.tile,.ov{animation:none}.p{display:none}}
+</style>
+
+</head><body><div class="sky" id="sky" aria-hidden="true"></div>
+<div class="crt" aria-hidden="true"></div>
+<div class="fx" id="fx" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="sys"><span class="dot"></span>GLAM.OS ONLINE · <span id="sysCount">135</span> ARTISTS LOADED</div>
+      <h1>Glam Bible</h1>
+      <div class="sub">DEAN STREET CO. ✧ PREPARED FOR GRIMES</div>
+    </div>
+    <div class="hud">
+      <span class="heart">♥ <b id="nLike">0</b></span><span class="star">✧ <b id="nStar">0</b></span>
+      <svg class="ring" viewBox="0 0 48 48" aria-label="Progress through the bible"><circle class="bgc" cx="24" cy="24" r="19"/><circle class="fg" id="ringFg" cx="24" cy="24" r="19" transform="rotate(-90 24 24)" stroke-dasharray="119.4" stroke-dashoffset="119.4"/><text id="ringTxt" x="24" y="27" text-anchor="middle">0%</text></svg>
+    </div>
+  </header>
+
+  <nav class="win" aria-label="Views">
+    <div class="bar"><span>▣ GLAM.EXE</span><span class="x">_ □ ✕</span></div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="t-swipe" aria-selected="true" aria-controls="p-swipe">SWIPE</button>
+      <button class="tab" role="tab" id="t-search" aria-selected="false" aria-controls="p-search">⌕ SEARCH</button>
+      <button class="tab" role="tab" id="t-squad" aria-selected="false" aria-controls="p-squad">✧ SQUAD</button>
+      <button class="tab" role="tab" id="t-foryou" aria-selected="false" aria-controls="p-foryou">FOR YOU</button>
+      <button class="tab" role="tab" id="t-sl" aria-selected="false" aria-controls="p-sl">♥ SHORTLIST <span class="n" id="slCount">0</span></button>
+    </div>
+  </nav>
+
+  <!-- SWIPE -->
+  <section class="panel" id="p-swipe" role="tabpanel" aria-labelledby="t-swipe">
+    <div class="vrow"><span class="lbl">YOUR AESTHETIC</span><div class="vscroll" id="vibes" aria-label="Pick up to three aesthetics"></div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px">
+      <div class="chips" id="discChips" role="group" aria-label="Discipline"></div>
+      <span class="filterpill" id="fpill" hidden><span id="fpillTxt"></span><button type="button" id="fpillX" aria-label="Clear search filter">✕</button></span>
+    </div>
+    <div class="stage" id="stage" aria-live="polite"></div>
+    <div class="controls">
+      <span class="ctl"><button class="round small" id="undo" type="button" aria-label="Undo last swipe" title="Undo (Z)">↺</button>Undo</span>
+      <span class="ctl"><button class="round" id="nope" type="button" aria-label="Pass" title="Pass (←)">✕</button>Pass</span>
+      <span class="ctl star"><button class="round star" id="star" type="button" aria-label="Obsessed" title="Obsessed (↑)">✧</button>Obsessed</span>
+      <span class="ctl like"><button class="round like" id="like" type="button" aria-label="Like" title="Like (→)">♥</button>Like</span>
+      <span class="ctl"><a class="round small" id="peek" aria-label="View their work" title="View work (V)" target="_blank" rel="noopener">↗</a>Their work</span>
+    </div>
+    <p class="hint">Or swipe the card: right to like, left to pass, up if you're obsessed.</p>
+  </section>
+
+  <!-- SEARCH -->
+  <section class="panel" id="p-search" role="tabpanel" aria-labelledby="t-search" hidden>
+    <div class="win">
+      <div class="bar"><span>⌕ VIBE SEARCH</span><span class="x">type a feeling, a look, a client</span></div>
+      <label class="searchbox" for="q"><span>&gt;_</span><input id="q" type="search" autocomplete="off" placeholder="ethereal, dark, colourful, simple, wigs…"></label>
+    </div>
+    <div class="chips" id="qchips" style="margin-top:10px"></div>
+    <div class="searchmeta" style="margin-top:12px">
+      <div class="chips" id="qdisc" role="group" aria-label="Discipline"></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="count" id="qcount"></span>
+        <select id="qsort" aria-label="Sort results"><option value="match">Best match</option><option value="grimes">Grimes match</option><option value="az">A–Z</option></select>
+        <button class="pill hot" id="qswipe" type="button">SWIPE THESE →</button>
+      </div>
+    </div>
+    <div class="grid" id="qgrid" style="margin-top:12px"></div>
+    <p class="muted" style="margin-top:14px">Descriptions come from agency bios and press (Dazed, Interview, The Only Agency, The Wall Group and others), not from looking at every Instagram. Artists marked "limited public info" are worth checking by hand.</p>
+  </section>
+
+  <!-- SQUAD -->
+  <section class="panel" id="p-squad" role="tabpanel" aria-labelledby="t-squad" hidden>
+    <div class="win sec">
+      <h2>Your Glam Squad</h2>
+      <div class="persona" id="persona"></div>
+      <p class="muted" id="personaLine" style="margin:0">Your dream team: one stylist, one hair artist, one makeup artist, drawn from your ✧ and ♥.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill hot" id="reveal" type="button">REVEAL MY SQUAD</button><button class="pill ghost" id="nameLook" type="button" hidden>✧ NAME MY LOOK</button></div>
+    </div>
+    <div class="squad" id="squad" style="margin-top:12px"></div>
+    <p class="muted" id="squadNote" style="margin-top:10px"></p>
+  </section>
+
+  <!-- FOR YOU -->
+  <section class="panel" id="p-foryou" role="tabpanel" aria-labelledby="t-foryou" hidden>
+    <div class="win sec">
+      <h2>Picked for you</h2>
+      <div id="readTxt">Artists who share vibes with the ones you've liked. Like a few on the Swipe tab and this fills in.</div>
+      <div hidden><button id="askBtn" type="button"></button><button id="stopBtn" type="button"></button><span id="askNote"></span></div>
+    </div>
+    <div class="picks" id="picks" style="margin-top:12px"></div>
+    <div class="picks" id="quick"></div>
+  </section>
+
+  <!-- SHORTLIST -->
+  <section class="panel" id="p-sl" role="tabpanel" aria-labelledby="t-sl" hidden>
+    <p class="muted" style="margin:0 0 12px">Your likes, saved on this device. ✧ means obsessed. Screenshot this list to send it to the team.</p>
+    <div class="sl" id="slList"></div>
+  </section>
+  <span class="status" id="status"></span>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="overlay" id="intro" hidden><div class="ov"><div class="big">Hi Grimes</div><p>135 stylists, hair and makeup artists. Here's how it works:</p>
+<div class="steps"><div><b>1</b><span>Tap an aesthetic or two at the top.</span></div><div><b>2</b><span>Swipe: right to like, left to pass, up if you're obsessed.</span></div><div><b>3</b><span>Open <strong>Squad</strong> to meet your dream team, or <strong>Search</strong> to find a vibe.</span></div></div>
+<button class="pill hot" id="introBtn" type="button">START SWIPING</button></div></div>
+<div class="overlay" id="overlay" hidden><div class="ov"><div class="big" id="ovBig"></div><p id="ovTxt"></p><button class="pill hot" id="ovBtn" type="button">KEEP GOING</button></div></div>
+
+<script type="application/json" id="data">[{"id":"styling-amanda-lim","n":"Amanda Lim","d":"Styling","c":"Los Angeles","u":"https://instagram.com/itsamandalim","h":"@itsamandalim","r":0,"note":null,"t":["versatile","polished","modern","red-carpet","feminine","elegant"],"v":"Versatile, polished red-carpet dressing for rising actresses.","k":"Megan Suri, Supriya Ganesh, Jessica Smalls","cf":"M","via":"The Only Agency","gw":null,"g":0},{"id":"styling-molly-dickson","n":"Molly Dickson","d":"Styling","c":"Los Angeles","u":"https://instagram.com/mollyddickson","h":"@mollyddickson","r":0,"note":null,"t":["vintage","bombshell","sexy","playful","timeless","cool-girl","red-carpet"],"v":"Youthful bombshell glamour with a vintage, cool-girl streak.","k":"Sydney Sweeney, Bella Hadid, Lana Del Rey, Sadie Sink","cf":"H","via":"Marie Claire","gw":null,"g":0},{"id":"styling-adam-ballheim","n":"Adam Ballheim","d":"Styling","c":"Los Angeles + New York","u":"https://instagram.com/theadamballheim","h":"@theadamballheim","r":0,"note":null,"t":["rock","edgy","metallic","menswear","dark","statement"],"v":"Rock-star menswear: edgy, metallic, made for headlines.","k":"Machine Gun Kelly, Luke Hemmings, Lakeith Stanfield","cf":"H","via":"The Only Agency","gw":null,"g":9},{"id":"styling-ashley-pruitt","n":"Ashley Pruitt","d":"Styling","c":"Los Angeles + New York","u":"https://instagram.com/ashleypruittstylist","h":"@ashleypruittstylist","r":0,"note":null,"t":["dark","cinematic","editorial","moody","monochrome"],"v":"Moody, cinematic editorial styling in dark formalwear.","k":"LA editorial work","cf":"L","via":"Visie","gw":null,"g":0},{"id":"styling-cassy-meier","n":"Cassy Meier","d":"Styling","c":"Los Angeles + New York","u":"https://instagram.com/cassymeier_stylist","h":"@cassymeier_stylist","r":0,"note":null,"t":["rock","70s","ethereal","fluid","edgy","stage","performance"],"v":"70s rock-goddess stage wear: flowy, ethereal, edgy with boots.","k":"Suki Waterhouse, Ariana Grande, Halsey, Demi Lovato","cf":"H","via":"Sève newsletter","gw":null,"g":13},{"id":"styling-genesis-webb","n":"Genesis Webb","d":"Styling","c":"Los Angeles + New York","u":"https://instagram.com/genesiswbb","h":"@genesiswbb","r":0,"note":null,"t":["camp","drag","maximalist","punk","theatrical","colourful","rebellious","statement"],"v":"Camp, drag-inspired maximalism with punk, thrift-store roots.","k":"Chappell Roan, LISA","cf":"H","via":"Who What Wear, Nylon","gw":null,"g":38},{"id":"styling-ali-kornhauser","n":"Ali Kornhauser","d":"Styling","c":"Los Angeles + New York + Australia","u":"https://instagram.com/alikornhauser","h":"@alikornhauser","r":0,"note":null,"t":["elegant","playful","editorial","high-fashion","polished"],"v":"High-fashion elegance with a playful twist.","k":"Jurnee Smollett; Vogue Brazil, Numéro, Russh; YSL Beauty","cf":"M","via":"Visie","gw":null,"g":4},{"id":"styling-chloe-richardson","n":"Chloe Richardson","d":"Styling","c":"London","u":"https://www.theonly.agency/artists/chloe-richardson","h":"The Only Agency","r":0,"note":null,"t":["couture","glamorous","polished","classic","red-carpet","menswear"],"v":"Couture-level polish across menswear and womenswear.","k":"Adele, Ed Sheeran, Zara Larsson, Emily Ratajkowski, Pamela Anderson","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"styling-youngjin-kim","n":"Youngjin Kim","d":"Styling","c":"Seoul / K-Pop","u":"https://www.instagram.com/kimvenchy/","h":"@kimvenchy","r":0,"note":null,"t":["k-pop","tailoring","monochrome","minimal","classic","menswear","modern"],"v":"BTS's stylist: contemporary but rooted in classic tailoring, lots of black.","k":"BTS, Stray Kids, NCT, SuperM, Kang Daniel","cf":"H","via":"Mr Porter","gw":null,"g":4},{"id":"styling-wook-kim","n":"Wook Kim","d":"Styling","c":"Seoul / K-Pop","u":"https://www.instagram.com/punkyspider/","h":"@punkyspider","r":0,"note":null,"t":["k-pop","streetwear","hip-hop","colourful","neon","daring","sporty"],"v":"Daring hip-hop and skate-rooted K-pop styling with bold colour.","k":"aespa, BLACKPINK (Coachella 2019), EXO, SHINee, IU","cf":"H","via":"Rolling Stone India","gw":null,"g":15},{"id":"styling-minhee-park","n":"Minhee Park","d":"Styling","c":"Seoul / K-Pop","u":"https://www.instagram.com/meenmeenmeen_/","h":"@meenmeenmeen_","r":0,"note":null,"t":["k-pop","editorial","high-fashion","modern"],"v":"Seoul magazine stylist (Vogue, W, Harper's Bazaar, Dazed Korea).","k":"Korean editorial","cf":"L","via":"models.com credits","gw":null,"g":9},{"id":"styling-lee-ha-jeong","n":"Lee Ha Jeong","d":"Styling","c":"Seoul / K-Pop","u":"https://www.instagram.com/very_hj/","h":"@very_hj","r":0,"note":null,"t":["k-pop","idol"],"v":"Seoul idol stylist. Couldn't verify credits; check her Instagram.","k":"Unverified","cf":"L","via":"—","gw":null,"g":4},{"id":"styling-gee-eun","n":"Gee Eun","d":"Styling","c":"Seoul / K-Pop","u":"https://www.instagram.com/onlygeeeun/","h":"@onlygeeeun","r":0,"note":null,"t":["k-pop","avant-garde","high-fashion","streetwear","statement"],"v":"Fashion-forward Seoul stylist from the G-Dragon/BIGBANG world.","k":"G-Dragon, BIGBANG","cf":"M","via":"models.com","gw":null,"g":21},{"id":"styling-kyoung-eun-rhee","n":"Kyoung Eun Rhee","d":"Styling","c":"Seoul / K-Pop","u":"https://www.instagram.com/kerhee/","h":"@kerhee","r":0,"note":null,"t":["k-pop","idol"],"v":"Seoul idol stylist. Couldn't verify credits; check her Instagram.","k":"Unverified","cf":"L","via":"—","gw":null,"g":4},{"id":"styling-fwanwook-jung","n":"Fwanwook Jung","d":"Styling","c":"Seoul / K-Pop","u":"https://www.instagram.com/fanuck/","h":"@fanuck","r":0,"note":null,"t":["k-pop","idol"],"v":"Seoul stylist. Name spelling unconfirmed; check @fanuck.","k":"Unverified","cf":"L","via":"—","gw":null,"g":4},{"id":"styling-park-anna","n":"Park Anna","d":"Styling","c":"Seoul / K-Pop","u":"https://www.instagram.com/pavkanna/","h":"@pavkanna","r":0,"note":null,"t":["k-pop","editorial","modern"],"v":"Seoul editorial stylist featured in Vogue Korea.","k":"Korean editorial","cf":"L","via":"Vogue Korea","gw":null,"g":4},{"id":"styling-lana-jay-lackey","n":"Lana Jay Lackey","d":"Styling","c":"Global","u":"https://models.com/people/lana-jay-lackey","h":"models.com","r":1,"note":"Styled the Interview shoot","t":["avant-garde","sculptural","ethereal","high-fashion","editorial","otherworldly","angelic"],"v":"Styled Grimes's 2026 Interview shoot: wings, headpieces, sculptural couture.","k":"Grimes (Interview, 2026)","cf":"H","via":"Interview Magazine","gw":"Styled Grimes (Interview, 2026)","g":100},{"id":"styling-sam-knoll","n":"Sam Knoll","d":"Styling","c":"Global","u":"https://models.com/people/sam-knoll","h":"models.com","r":1,"note":null,"t":["editorial","high-fashion"],"v":"Editorial stylist recommended by the team; few public credits found.","k":"Editorial work","cf":"L","via":"models.com","gw":null,"g":4},{"id":"styling-andrew-gelwicks","n":"Andrew Gelwicks","d":"Styling","c":"Global","u":"https://instagram.com/andrewgelwicks","h":"@andrewgelwicks","r":0,"note":null,"t":["polished","colourful","playful","red-carpet","classic"],"v":"Polished, often playful red-carpet looks for acclaimed actors.","k":"Sarah Jessica Parker, Catherine O'Hara, Laura Dern, Rachel Brosnahan","cf":"H","via":"The Only Agency","gw":null,"g":4},{"id":"styling-annie-jagger","n":"Annie Jagger","d":"Styling","c":"Global","u":"https://instagram.com/stylistinthestix","h":"@stylistinthestix","r":0,"note":null,"t":["downtown","chic","feminine","edgy","polished"],"v":"Downtown-chic, feminine with an edge.","k":"Eva Longoria, Serena Williams, Jamie Foxx","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"styling-brett-alan-nelson","n":"Brett Alan Nelson","d":"Styling","c":"Global","u":"https://instagram.com/brettalannelson","h":"@brettalannelson","r":0,"note":null,"t":["avant-garde","theatrical","surreal","maximalist","colourful","custom","statement","futuristic"],"v":"Doja Cat's creative director: surreal, theatrical, custom statement looks.","k":"Grimes, Doja Cat, Sabrina Carpenter, LISA, Karol G, Lizzo","cf":"H","via":"The Only Agency","gw":"Has styled Grimes","g":91},{"id":"styling-brittany-hampton","n":"Brittany Hampton","d":"Styling","c":"Global","u":"https://instagram.com/bhampton","h":"@bhampton","r":0,"note":null,"t":["sporty","street","modern","tailoring","athlete"],"v":"Elevated athlete style: tunnel fits with fashion credibility.","k":"Paige Bueckers, Sabrina Ionescu, Cameron Brink","cf":"H","via":"The Only Agency, The Fader","gw":null,"g":0},{"id":"styling-candice-lambert","n":"Candice Lambert","d":"Styling","c":"Global","u":"https://instagram.com/cdicelove13","h":"@cdicelove13","r":0,"note":null,"t":["rock","street","edgy","high-low"],"v":"Street-meets-high-fashion for rock and pop acts.","k":"Kelly Clarkson, Green Day, No Doubt, Bon Jovi","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"styling-celia-arias","n":"Celia Arias","d":"Styling","c":"Global","u":"https://instagram.com/celia__arias","h":"@celia__arias","r":0,"note":null,"t":["art","bold","high-fashion","editorial","conceptual"],"v":"Bold, art-history-informed fashion looks.","k":"Rose Villain; Fendi, Adidas; Vogue, Dazed","cf":"M","via":"The Only Agency","gw":null,"g":13},{"id":"styling-chloe-griffin","n":"Chloe Griffin","d":"Styling","c":"Global","u":"https://instagram.com/chloegriffin","h":"@chloegriffin","r":0,"note":null,"t":["colourful","sheer","metallic","feminine","fun","y2k"],"v":"Bright, sheer, metallic and ultra-feminine with an edge.","k":"Amelia Dimoldenberg, Anne-Marie","cf":"M","via":"ASOS","gw":null,"g":13},{"id":"styling-christina-pacelli","n":"Christina Pacelli","d":"Styling","c":"Global","u":"https://instagram.com/christinajpacelli","h":"@christinajpacelli","r":0,"note":null,"t":["grunge","alternative","edgy","sophisticated"],"v":"Sophisticated edge shaped by grunge and alt culture.","k":"Laverne Cox, Brianne Howey, Josie Totah","cf":"H","via":"The Only Agency","gw":null,"g":6},{"id":"styling-corina-gaffey","n":"Corina Gaffey","d":"Styling","c":"Global","u":"https://instagram.com/corinagaffey","h":"@corinagaffey","r":0,"note":null,"t":["classic","elegant","timeless","modern"],"v":"Timeless elegance with a contemporary note (Dublin).","k":"Marina (and the Diamonds), Vogue Williams, Laura Whitmore","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"styling-courtney-mays","n":"Courtney Mays","d":"Styling","c":"Global","u":"https://instagram.com/courtneydmays","h":"@courtneydmays","r":0,"note":null,"t":["tailoring","menswear","sporty","athlete","modern"],"v":"Fit-obsessed tailoring and athlete style.","k":"Sue Bird, Megan Rapinoe, Breanna Stewart, Chris Paul","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"styling-cristian-b-m","n":"Cristian B M","d":"Styling","c":"Global","u":"https://instagram.com/cristtianbm","h":"@cristtianbm","r":0,"note":null,"t":["streetwear","high-fashion","genre-fluid","edgy","avant-garde"],"v":"Streetwear crossed with high fashion for genre-fluid talent.","k":"Willow Smith, Jaden Smith, Ester Expósito","cf":"H","via":"The Only Agency","gw":null,"g":17},{"id":"styling-cristina-ehrlich","n":"Cristina Ehrlich","d":"Styling","c":"Global","u":"https://instagram.com/cristinaehrlich","h":"@cristinaehrlich","r":0,"note":null,"t":["classic","elegant","couture","feminine","timeless","red-carpet"],"v":"Classic, elegant couture red carpet.","k":"Penélope Cruz, Laura Dern, Mandy Moore","cf":"H","via":"Well documented","gw":null,"g":0},{"id":"styling-crystalle-cox","n":"Crystalle Cox","d":"Styling","c":"Global","u":"https://instagram.com/crystallecox","h":"@crystallecox","r":0,"note":null,"t":["tailoring","menswear","sharp","red-carpet","polished"],"v":"Sharp London menswear and red-carpet tailoring.","k":"Tom Holland, Declan Rice, Archie Madekwe, Venus Williams","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"styling-dani-michelle","n":"Dani Michelle","d":"Styling","c":"Global","u":"https://instagram.com/danixmichelle","h":"@danixmichelle","r":0,"note":null,"t":["minimal","sleek","model-off-duty","classic","timeless","cool-girl"],"v":"Sleek model-off-duty minimalism.","k":"Kendall Jenner, Hailey Bieber, Elsa Hosk, Daisy Edgar-Jones","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"styling-danyul-brown","n":"Danyul Brown","d":"Styling","c":"Global","u":"https://instagram.com/danyulbrown","h":"@danyulbrown","r":0,"note":null,"t":["fearless","y2k","statement","risk-taking","colourful","pop"],"v":"Fearless, talk-worthy pop styling.","k":"Kesha, Paris Hilton, Audrey Nuna, Emma Chamberlain","cf":"H","via":"The Only Agency","gw":null,"g":4},{"id":"styling-emily-evans","n":"Emily Evans","d":"Styling","c":"Global","u":"https://instagram.com/mrsemilyevans","h":"@mrsemilyevans","r":0,"note":null,"t":["colourful","fantasy","texture","bold","whimsical"],"v":"Bold colour, fantasy and texture.","k":"Ashley Graham, Nicole Scherzinger, Danielle Brooks","cf":"H","via":"The Only Agency","gw":null,"g":19},{"id":"styling-emma-lane","n":"Emma Lane","d":"Styling","c":"Global","u":"https://instagram.com/emmalanestylist","h":"@emmalanestylist","r":0,"note":null,"t":["chic","classic","polished","feminine"],"v":"Chic, classic London polish.","k":"Laura Whitmore, Aimee Lou Wood, Emma Bunton","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"styling-jake-sokoloff","n":"Jake Sokoloff","d":"Styling","c":"Global","u":"https://instagram.com/jakesokoloff","h":"@jakesokoloff","r":0,"note":null,"t":["theatrical","narrative","colourful","classic","red-carpet"],"v":"Story-driven, theatrical red carpet (Broadway world).","k":"Audra McDonald, Laura Benanti, Corbin Bleu","cf":"H","via":"The Only Agency","gw":null,"g":13},{"id":"styling-james-yardley","n":"James Yardley","d":"Styling","c":"Global","u":"https://instagram.com/jamesyardley","h":"@jamesyardley","r":0,"note":null,"t":["regal","glamorous","velvet","couture","elegant","colourful"],"v":"Regal, glamorous couture with rich colour.","k":"Hannah Waddingham, Tom Daley","cf":"H","via":"The Only Agency","gw":null,"g":4},{"id":"styling-jared-depriest","n":"Jared Depriest","d":"Styling","c":"Global","u":"https://instagram.com/jareddepriest","h":"@jareddepriest","r":0,"note":null,"t":["red-carpet","polished","classic"],"v":"Awards-season red carpet (Tonys, Globes).","k":"Arian Moayed, Krystal Joy Brown","cf":"M","via":"The Only Agency","gw":null,"g":0},{"id":"styling-jay-hines","n":"Jay Hines","d":"Styling","c":"Global","u":"https://instagram.com/jayhines_","h":"@jayhines_","r":0,"note":null,"t":["menswear","tailoring","sharp","hip-hop","street"],"v":"Sharp menswear from art-house actors to rappers.","k":"Willem Dafoe, Mads Mikkelsen, Eddie Redmayne, Gunna","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"styling-joan-reidy","n":"Joan Reidy","d":"Styling","c":"Global","u":"https://instagram.com/joanreidy","h":"@joanreidy","r":0,"note":null,"t":["punk","street","high-fashion","edgy","tour","stage"],"v":"Punk attitude, street ambition, high-fashion execution.","k":"Madonna (MDNA tour), Beyoncé (Lemonade)","cf":"H","via":"The Only Agency","gw":null,"g":13},{"id":"styling-jordan-gross","n":"Jordan Gross","d":"Styling","c":"Global","u":"https://instagram.com/jordanshilee","h":"@jordanshilee","r":0,"note":null,"t":["chic","sophisticated","sleek","red-carpet"],"v":"Chic, sophisticated red carpet and editorial.","k":"Vanessa Morgan, Cindy Mello, Kylie Cosmetics","cf":"M","via":"The Only Agency","gw":null,"g":0},{"id":"styling-kenn-law","n":"Kenn Law","d":"Styling","c":"Global","u":"https://instagram.com/kennlaw","h":"@kennlaw","r":0,"note":null,"t":["red-carpet","creative"],"v":"LA red-carpet and set stylist; few public credits.","k":"—","cf":"L","via":"The Only Agency","gw":null,"g":0},{"id":"styling-kinsey-ranee","n":"Kinsey Ranee","d":"Styling","c":"Global","u":"https://instagram.com/kinseyraneestyle","h":"@kinseyraneestyle","r":0,"note":null,"t":["western","country","eclectic","unexpected"],"v":"City-meets-western, eclectic Nashville styling.","k":"Alexandra Kay, Dylan Marlowe","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"styling-kirsty-stewart","n":"Kirsty Stewart","d":"Styling","c":"Global","u":"https://instagram.com/kstewartstylist","h":"@kstewartstylist","r":0,"note":null,"t":["retro","nostalgic","timeless","modern","r&b"],"v":"Era-referencing nostalgia made modern.","k":"Snoh Aalegra, FLO, Coi Leray","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"styling-kj-moody","n":"KJ Moody","d":"Styling","c":"Global","u":"https://instagram.com/kjmoody","h":"@kjmoody","r":0,"note":null,"t":["glamorous","personal","r&b"],"v":"Personal, individual styling for R&B royalty.","k":"Beyoncé, Kelly Rowland, Aweng Ade-Chuol","cf":"M","via":"The Only Agency","gw":null,"g":0},{"id":"styling-krista-roser","n":"Krista Roser","d":"Styling","c":"Global","u":"https://instagram.com/kristaroser","h":"@kristaroser","r":0,"note":null,"t":["country","colourful","print","western"],"v":"Print, colour and silhouette for country stars.","k":"Florida Georgia Line, Priscilla Block, Cassadee Pope","cf":"H","via":"The Only Agency","gw":null,"g":4},{"id":"styling-law-roach","n":"Law Roach","d":"Styling","c":"Global","u":"https://instagram.com/luxurylaw","h":"@luxurylaw","r":0,"note":null,"t":["transformative","theatrical","archival","dramatic","red-carpet","statement","couture"],"v":"The 'image architect': archival, transformative red-carpet theatre.","k":"Zendaya, Céline Dion, Anya Taylor-Joy","cf":"H","via":"Well documented","gw":null,"g":17},{"id":"styling-lee-trigg","n":"Lee Trigg","d":"Styling","c":"Global","u":"https://instagram.com/ltrigg","h":"@ltrigg","r":0,"note":null,"t":["club","alternative","experimental","street","cool-girl","edgy","y2k"],"v":"Experimental alt-pop and club styling (London/LA).","k":"Shygirl, Coucou Chloe, TYLA, RAYE, Beabadoobee, Wet Leg","cf":"H","via":"The Only Agency","gw":null,"g":21},{"id":"styling-lindsey-hartman","n":"Lindsey Hartman","d":"Styling","c":"Global","u":"https://instagram.com/lindseyhartman","h":"@lindseyhartman","r":0,"note":null,"t":["grunge","60s","mod","colourful","fearless","rock"],"v":"Grunge meets 60s mod: bold, vibrant, fearless.","k":"Hayley Williams, boygenius, Phoebe Bridgers, Rico Nasty","cf":"H","via":"The Only Agency","gw":null,"g":4},{"id":"styling-lorenzo-posocco","n":"Lorenzo Posocco","d":"Styling","c":"Global","u":"https://instagram.com/lorenzoposocco","h":"@lorenzoposocco","r":0,"note":null,"t":["sexy","italian","pop","glamorous","polished"],"v":"Sexy Italian pop polish.","k":"Dua Lipa, Troye Sivan, Sabrina Carpenter","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"hair-charley-mcewen","n":"Charley McEwen","d":"Hair","c":"London","u":"https://www.instagram.com/charley.mcewen/","h":"@charley.mcewen","r":0,"note":null,"t":["groomed","versatile","classic","polished","menswear"],"v":"Versatile, polished London session hair for all hair types.","k":"Richard Madden, Tom Hardy, Helen Mirren, Nicole Scherzinger","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"hair-jay-birmingham","n":"Jay Birmingham","d":"Hair","c":"London","u":"https://www.instagram.com/jayb.hair/","h":"@jayb.hair","r":0,"note":null,"t":["glossy","bouncy","volume","glamorous","extensions"],"v":"Glossy, bouncy blowout glamour.","k":"Maya Jama, Khloé Kardashian, Sofia Richie","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"hair-luke-hersheson","n":"Luke Hersheson","d":"Hair","c":"London","u":"https://www.instagram.com/lukehersheson/","h":"@lukehersheson","r":0,"note":null,"t":["cool-girl","undone","sleek","texture","cuts","editorial"],"v":"Cool-girl cuts and effortless texture (Hershesons).","k":"Victoria Beckham, Kate Moss, Keira Knightley, Dua Lipa","cf":"H","via":"The Wall Group","gw":null,"g":0},{"id":"hair-sam-mcknight","n":"Sam McKnight","d":"Hair","c":"London","u":"https://www.instagram.com/sammcknight1/","h":"@sammcknight1","r":0,"note":null,"t":["undone","romantic","texture","editorial","rock","iconic"],"v":"Legendary undone, romantic, rock'n'roll texture.","k":"Chanel, Kate Moss, Princess Diana, Tilda Swinton","cf":"H","via":"Well documented","gw":null,"g":0},{"id":"hair-derek-williams","n":"Derek Williams","d":"Hair","c":"Los Angeles + Nashville","u":null,"h":null,"r":1,"note":"Bicoastal LA / Nashville · Reese Witherspoon, Nicole Kidman · goth sensibility","t":["goth","dark","red-carpet","classic","polished"],"v":"Red-carpet hair with a goth sensibility (team pick).","k":"Reese Witherspoon, Nicole Kidman","cf":"M","via":"Press report","gw":null,"g":11},{"id":"hair-cha-hong","n":"Cha Hong","d":"Hair","c":"Seoul / K-Pop","u":"https://www.instagram.com/chahong_official/","h":"@chahong_official","r":0,"note":null,"t":["k-pop","polished","natural","classic"],"v":"Veteran Seoul celebrity hair designer.","k":"Korean actresses and idols","cf":"M","via":"Wikipedia","gw":null,"g":4},{"id":"hair-park-nae-joo","n":"Park Nae Joo","d":"Hair","c":"Seoul / K-Pop","u":"https://www.instagram.com/bit.boot_naejoo/","h":"@bit.boot_naejoo","r":0,"note":null,"t":["k-pop","creative","colour","original","editorial"],"v":"Original, art-minded idol hair (Bit&Boot).","k":"BTS, EXO, GOT7, NCT","cf":"H","via":"Rolling Stone India","gw":null,"g":4},{"id":"hair-mujin-choi","n":"Mujin Choi","d":"Hair","c":"Seoul / K-Pop","u":"https://www.instagram.com/hairbymujin/","h":"@hairbymujin","r":0,"note":null,"t":["k-pop","experimental","bold","colour","daring"],"v":"Bold, experimental colour and cuts.","k":"BTS (J-Hope), Taeyang, XG, BIBI","cf":"H","via":"Modern Salon","gw":null,"g":13},{"id":"hair-hansom","n":"Hansom","d":"Hair","c":"Seoul / K-Pop","u":"https://www.instagram.com/bit.boot_hansom/","h":"@bit.boot_hansom","r":0,"note":null,"t":["k-pop","idol"],"v":"Bit&Boot hair artist.","k":"Idol work via Bit&Boot","cf":"L","via":"Bit&Boot","gw":null,"g":4},{"id":"hair-yumi","n":"Yumi","d":"Hair","c":"Seoul / K-Pop","u":"https://www.instagram.com/bit.boot_yumi/","h":"@bit.boot_yumi","r":0,"note":null,"t":["k-pop","idol"],"v":"Bit&Boot hair artist.","k":"Idol work via Bit&Boot","cf":"L","via":"Bit&Boot","gw":null,"g":4},{"id":"hair-hamin","n":"Hamin","d":"Hair","c":"Seoul / K-Pop","u":"https://www.instagram.com/bit.boot_hamin/","h":"@bit.boot_hamin","r":0,"note":null,"t":["k-pop","idol"],"v":"Bit&Boot hair artist.","k":"Idol work via Bit&Boot","cf":"L","via":"Bit&Boot","gw":null,"g":4},{"id":"hair-bit-boot","n":"Bit & Boot","d":"Hair","c":"Seoul / K-Pop","u":"https://www.instagram.com/bit.boot/","h":"@bit.boot","r":0,"note":null,"t":["k-pop","idol","glossy","showstopper","polished"],"v":"Major Gangnam idol studio: showstoppers for stage, subtle for actors.","k":"BTS, EXO, NCT 127, TWICE","cf":"H","via":"Korea Times","gw":null,"g":4},{"id":"hair-a-by-bom","n":"A BY BOM","d":"Hair","c":"Seoul / K-Pop","u":"https://www.instagram.com/abybom__official/","h":"@abybom__official","r":0,"note":null,"t":["k-pop","idol","glossy","polished"],"v":"Apgujeong idol hair & makeup salon.","k":"K-pop idols and actors","cf":"M","via":"Seoul tourism listings","gw":null,"g":4},{"id":"hair-joy187","n":"JOY187","d":"Hair","c":"Seoul / K-Pop","u":"https://www.instagram.com/joy.187/","h":"@joy.187","r":0,"note":null,"t":["k-pop","idol","glossy"],"v":"Apgujeong idol salon.","k":"K-pop idols","cf":"M","via":"Seoul tourism listings","gw":null,"g":4},{"id":"hair-mimm","n":"MIMM","d":"Hair","c":"Seoul / K-Pop","u":"https://www.instagram.com/mimm_official/","h":"@mimm_official","r":0,"note":null,"t":["k-pop","idol","glossy"],"v":"Apgujeong idol salon.","k":"K-pop idols","cf":"M","via":"Seoul tourism listings","gw":null,"g":4},{"id":"hair-alex-thao","n":"Alex Thao","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/alexthaohair/","h":"@alexthaohair","r":0,"note":null,"t":["glamorous","red-carpet","editorial"],"v":"LA red-carpet glam hair.","k":"Tori Kelly, Draya Michelle","cf":"M","via":"The Only Agency","gw":null,"g":0},{"id":"hair-andrita-renee","n":"Andrita Renee","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/andrita/","h":"@andrita","r":0,"note":null,"t":["editorial","texture","experimental","natural-hair","cool"],"v":"Experimental editorial hair, textured hair specialist.","k":"i-D, Interview, Document Journal, Pat McGrath","cf":"H","via":"The Only Agency","gw":null,"g":9},{"id":"hair-benjamin-terry","n":"Benjamin Terry","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/benluvstacos/","h":"@benluvstacos","r":0,"note":null,"t":["cuts","natural","lived-in","effortless"],"v":"Lived-in cuts and natural styling (Chris McMillan school).","k":"Ashley Benson, Ed Sheeran, Hugh Laurie","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"hair-davey-matthew","n":"Davey Matthew","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/daveydidmyhair/","h":"@daveydidmyhair","r":0,"note":null,"t":["undone","effortless","texture","editorial","rough-luxury"],"v":"'Rough luxury': polished imperfection.","k":"Kacey Musgraves (Star-Crossed); V Magazine","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"hair-elizabeth-semande","n":"Elizabeth Semande","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/elizabeth.semande/","h":"@elizabeth.semande","r":0,"note":null,"t":["editorial","red-carpet"],"v":"NY editorial and red-carpet hair; few credits listed.","k":"—","cf":"L","via":"The Only Agency","gw":null,"g":0},{"id":"hair-florido","n":"Florido","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/florido/","h":"@florido","r":0,"note":null,"t":["grooming","menswear","clean"],"v":"Men's grooming.","k":"Justin Bieber","cf":"M","via":"The Hollywood Reporter","gw":null,"g":0},{"id":"hair-frederic-aspiras","n":"Frederic Aspiras","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/fredericaspiras/","h":"@fredericaspiras","r":0,"note":null,"t":["avant-garde","wigs","sculptural","platinum","theatrical","old-hollywood","transformative"],"v":"Lady Gaga's hair: sculptural wigs, platinum, avant-garde.","k":"Lady Gaga","cf":"H","via":"Well documented","gw":null,"g":49},{"id":"hair-gregg-lennon-jr","n":"Gregg Lennon Jr.","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/gregglennonjr/","h":"@gregglennonjr","r":0,"note":null,"t":["wigs","avant-garde","transformative","colourful","pop","glamorous"],"v":"Transformative wigs; glam meets avant-garde.","k":"Charli XCX, Rina Sawayama, Dorian Electra","cf":"H","via":"The Only Agency","gw":null,"g":34},{"id":"hair-isaac-davidson","n":"Isaac Davidson","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/isaacdavidsonhair/","h":"@isaacdavidsonhair","r":0,"note":null,"t":["wigs","sculptural","avant-garde","underground","bold"],"v":"Sculptural wigs from London's underground.","k":"Sia's wig, Madonna, Debbie Harry, Teyana Taylor","cf":"H","via":"The Only Agency","gw":null,"g":38},{"id":"hair-jake-gallagher","n":"Jake Gallagher","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/jakegallagherhair/","h":"@jakegallagherhair","r":0,"note":null,"t":["punk","ugly-pretty","editorial","avant-garde","character","high-fashion"],"v":"Did Grimes's 2026 Interview hair. Punk, 'ugly pretty', character hair.","k":"Grimes, Dua Lipa, Kim Kardashian, Chloë Sevigny","cf":"H","via":"The Only Agency, Interview","gw":"Did Grimes's hair (Interview, 2026)","g":79},{"id":"hair-jazmin-kelly","n":"Jazmin Kelly","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/hairbyjazmink/","h":"@hairbyjazmink","r":0,"note":null,"t":["sleek","runway","wigs","polished"],"v":"Sleek runway hair and lace wigs.","k":"Tom Ford, Marc Jacobs shows","cf":"M","via":"The Only Agency","gw":null,"g":9},{"id":"hair-jhonatan-rendon","n":"Jhonatan Rendon","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/_jhonatan_rendon/","h":"@_jhonatan_rendon","r":0,"note":null,"t":["volume","glamorous","latin"],"v":"Latin glam volume.","k":"Shakira","cf":"M","via":"The Only Agency","gw":null,"g":0},{"id":"hair-kiersten-chambers","n":"Kiersten Chambers","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/kiersten.chambers/","h":"@kiersten.chambers","r":0,"note":null,"t":["natural","glamorous","country"],"v":"Natural-to-glam Nashville hair.","k":"Kyle Richards, Morgan Wade","cf":"M","via":"The Only Agency","gw":null,"g":0},{"id":"hair-kim-kimble","n":"Kim Kimble","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/kimblehaircare/","h":"@kimblehaircare","r":0,"note":null,"t":["glamorous","volume","wigs","sleek","red-carpet","diva"],"v":"Diva glamour: wigs, volume, sleek waves.","k":"Beyoncé, Zendaya, Mary J. Blige","cf":"H","via":"Well documented","gw":null,"g":9},{"id":"hair-laura-rugetti","n":"Laura Rugetti","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/laurarugetti/","h":"@laurarugetti","r":0,"note":null,"t":["colour","extensions","natural"],"v":"Colourist and extensions specialist.","k":"Noah Cyrus, Lisa Rinna","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"hair-madison-clifford","n":"Madison Clifford","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/madisoncliffordhair/","h":"@madisoncliffordhair","r":0,"note":null,"t":["colour","lived-in","natural"],"v":"Lived-in colour that enhances natural hair.","k":"Tate McRae, Julia Michaels, Fletcher","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"hair-michael-moreno","n":"Michael Moreno","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/michaelmorenohair/","h":"@michaelmorenohair","r":0,"note":null,"t":["cuts","precision","elegant","novelty"],"v":"Precision cuts: elegance with novelty.","k":"Kim Petras, Justin Vivian Bond","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"hair-natasha-leibel","n":"Natasha Leibel","d":"Hair","c":"United States / Global","u":"https://www.instagram.com/natashaleibel/","h":"@natashaleibel","r":0,"note":null,"t":["grooming","menswear","classic"],"v":"Men's grooming for actors.","k":"Brendan Fraser, Stanley Tucci, Sting","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-buster-knight","n":"Buster Knight","d":"Makeup","c":"London","u":"https://www.instagram.com/busterknight/","h":"@busterknight","r":0,"note":null,"t":["y2k","playful","smoky","trend","overlined"],"v":"Trend-literate London makeup: y2k, smoky, overlined lips.","k":"Millie Bobby Brown, Arlo Parks","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-jacinta-spencer","n":"Jacinta Spencer","d":"Makeup","c":"London","u":"https://www.instagram.com/jacintaspencer/","h":"@jacintaspencer","r":0,"note":null,"t":["soft","detailed","fresh","natural"],"v":"Intricate, detail-led soft makeup.","k":"Paris Jackson, Madelyn Cline, Mimi Webb","cf":"M","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-ana-siqueria","n":"Ana Siqueria","d":"Makeup","c":"Nashville","u":"https://www.instagram.com/anasiqueiramua/","h":"@anasiqueiramua","r":0,"note":null,"t":["colourful","artistic","glamorous","airbrush","body-paint"],"v":"Glamour plus bold, colourful artistic editorials.","k":"Columbia/RCA artists; Lancôme, D&G","cf":"M","via":"The Only Agency","gw":null,"g":4},{"id":"makeup-christin-cook-zito","n":"Christin Cook Zito","d":"Makeup","c":"Nashville","u":"https://www.instagram.com/christincookzito/","h":"@christincookzito","r":0,"note":null,"t":["glowy","natural","grooming","red-carpet"],"v":"Luminous skin and easy grooming (Nashville).","k":"Noah Kahan, Post Malone, Dolly Parton","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-julian-stoller","n":"Julian Stoller","d":"Makeup","c":"New York","u":"https://www.instagram.com/julianwolfstoller/","h":"@julianwolfstoller","r":1,"note":null,"t":["avant-garde","theatrical","provocative","matte","metallic","new-romantic","goth","prosthetics"],"v":"Provocative avant-garde: powdery matte skin, swirling metallic eyes, no brows.","k":"Julia Fox, Eartheater, Sky Ferreira","cf":"H","via":"Dazed","gw":null,"g":64},{"id":"makeup-allan-aponte","n":"Allan Aponte","d":"Makeup","c":"New York","u":"https://www.instagram.com/allanaponte/","h":"@allanaponte","r":0,"note":null,"t":["glamorous","bronzed","glowy","latin","sexy"],"v":"Bronzed, glowing Latin glam.","k":"Anitta, Paris Hilton, Lea Michele","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-andrea-ventura","n":"Andrea Ventura","d":"Makeup","c":"New York","u":"https://www.instagram.com/_andreaventura/","h":"@_andreaventura","r":0,"note":null,"t":["glamorous","sculpted","sultry"],"v":"Sculpted, sultry glam.","k":"Saweetie, Ryan Destiny, Shenseea","cf":"M","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-billie-gene","n":"Billie Gene","d":"Makeup","c":"New York","u":"https://www.instagram.com/billieegene/","h":"@billieegene","r":0,"note":null,"t":["fresh","sculpted","polished","skin"],"v":"Fresh, sculpted, skin-first polish.","k":"Kerry Washington, Nia Long, Kamala Harris","cf":"H","via":"Marie Claire","gw":null,"g":0},{"id":"makeup-brittany-whitfield","n":"Brittany Whitfield","d":"Makeup","c":"New York","u":"https://www.instagram.com/brittywhitfield/","h":"@brittywhitfield","r":0,"note":null,"t":["natural","skin","grooming"],"v":"Skin-first grooming and natural makeup.","k":"Ed Sheeran, Queen Latifah, Carly Rae Jepsen","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-colby-smith","n":"Colby Smith","d":"Makeup","c":"New York","u":"https://www.instagram.com/colbymakeup/","h":"@colbymakeup","r":0,"note":null,"t":["cool-girl","pop","editorial","runway","modern"],"v":"Cool, editorial pop-star makeup.","k":"Charli XCX, Lorde, Tove Lo, Dua Lipa","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-ernest-robinson","n":"Ernest Robinson","d":"Makeup","c":"New York","u":"https://www.instagram.com/_ern.3st/","h":"@_ern.3st","r":0,"note":null,"t":["editorial","skin","fresh"],"v":"Editorial and skin work.","k":"Jordan Alexander; Pyer Moss, Nike","cf":"L","via":"Podcast bio","gw":null,"g":0},{"id":"makeup-glenn-brownell","n":"Glenn Brownell","d":"Makeup","c":"New York","u":"https://www.instagram.com/glennbrownell/","h":"@glennbrownell","r":0,"note":null,"t":["detailed","downtown","fresh","versatile"],"v":"Detailed, downtown-cool makeup.","k":"Awkwafina, Eva Chen, Sandy Liang","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-john-wilger","n":"John Wilger","d":"Makeup","c":"New York","u":"https://www.instagram.com/johnwilger/","h":"@johnwilger","r":0,"note":null,"t":[],"v":"No public credits found; check his Instagram.","k":"Unverified","cf":"L","via":"—","gw":null,"g":0},{"id":"makeup-kauv-onazh","n":"Kauv Onazh","d":"Makeup","c":"New York","u":"https://www.instagram.com/kauvonazh/","h":"@kauvonazh","r":0,"note":null,"t":["avant-garde","maximalist","insect","precise","edgy","colourful"],"v":"Precise maximalism: insect-inspired eyes, edgy to soft.","k":"Julia Fox, Doechii","cf":"H","via":"Who What Wear, Bustle","gw":null,"g":34},{"id":"makeup-laurel-charleston","n":"Laurel Charleston","d":"Makeup","c":"New York","u":"https://www.instagram.com/laurelcharleston/","h":"@laurelcharleston","r":0,"note":null,"t":["avant-garde","drag","colourful","illusion","playful","bold","camp"],"v":"Drag-rooted, colour-drenched illusion makeup.","k":"Doja Cat, Dylan Mulvaney","cf":"H","via":"Dazed","gw":null,"g":34},{"id":"makeup-renee-garnes","n":"Renee Garnes","d":"Makeup","c":"New York","u":"https://www.instagram.com/reneegarnes/","h":"@reneegarnes","r":0,"note":null,"t":["glowy","polished","winged-liner","bold-lip","classic"],"v":"Polished glow, sharp wing, bold lip.","k":"Naomi Campbell, Alicia Keys, Angela Bassett","cf":"H","via":"SI Swimsuit","gw":null,"g":0},{"id":"makeup-yeika","n":"Yeika","d":"Makeup","c":"New York","u":"https://www.instagram.com/yeikaglow/","h":"@yeikaglow","r":0,"note":null,"t":["glowy"],"v":"NY makeup artist; few public credits found.","k":"Unverified","cf":"L","via":"models.com","gw":null,"g":0},{"id":"makeup-jimmy-stam","n":"Jimmy Stam","d":"Makeup","c":"New York","u":"https://www.instagram.com/jimmy_stam/","h":"@jimmy_stam","r":0,"note":null,"t":["avant-garde","refined","editorial","graphic"],"v":"Avant-garde yet refined editorial makeup.","k":"Tyla; Numéro, Vogue NL; Cartier","cf":"H","via":"Stylectory","gw":null,"g":17},{"id":"makeup-chris-horan","n":"Chris Horan","d":"Styling","c":"Los Angeles","u":"https://thewallgroup.com/artist/chris-horan","h":"The Wall Group","r":1,"note":null,"t":["pop","camp","playful","editorial","colourful"],"v":"Playful pop and camp styling. A fashion stylist, not a makeup artist.","k":"Charli XCX, Christina Aguilera, Barbie Ferreira, Shania Twain","cf":"H","via":"The Wall Group","gw":null,"g":9},{"id":"makeup-mary-phillips","n":"Mary Phillips","d":"Makeup","c":"Los Angeles","u":"https://www.instagram.com/maryphillips/","h":"@maryphillips","r":1,"note":null,"t":["sculpted","bronzed","soft-glam","snatched","overlined"],"v":"Sculpted, bronzed soft glam (the 'snatched' look).","k":"Kendall Jenner, Hailey Bieber, J.Lo","cf":"H","via":"Well documented","gw":null,"g":0},{"id":"makeup-adam-burrell","n":"Adam Burrell","d":"Makeup","c":"Los Angeles","u":"https://www.instagram.com/adamburrell/","h":"@adamburrell","r":0,"note":null,"t":["pop","glowy","soft-glam","polished"],"v":"Glowy pop glam.","k":"Little Mix, Addison Rae","cf":"H","via":"Opus Beauty","gw":null,"g":0},{"id":"makeup-donni-davy","n":"Donni Davy","d":"Makeup","c":"Los Angeles","u":"https://www.instagram.com/donni.davy/","h":"@donni.davy","r":0,"note":null,"t":["colourful","glitter","rhinestones","graphic","expressive","rule-breaking","y2k"],"v":"Euphoria's glitter, gems and graphic colour.","k":"Euphoria, MaXXXine; Half Magic","cf":"H","via":"Fast Company","gw":null,"g":13},{"id":"makeup-ernesto-casillas","n":"Ernesto Casillas","d":"Makeup","c":"Los Angeles","u":"https://www.instagram.com/ernestocasillas/","h":"@ernestocasillas","r":0,"note":null,"t":["sculpted","editorial","transformative","glamorous","red-carpet"],"v":"Zendaya's transformative red-carpet faces.","k":"Zendaya","cf":"H","via":"Coveteur","gw":null,"g":9},{"id":"makeup-kenya-alexis","n":"Kenya Alexis","d":"Makeup","c":"Los Angeles","u":"https://www.instagram.com/basedkenken/","h":"@basedkenken","r":0,"note":null,"t":["full-glam","fun","imaginative","colourful","bold"],"v":"Full glam with personality: fun and imaginative.","k":"Nicki Minaj, Keke Palmer, Chloe Bailey","cf":"H","via":"HelloBeautiful","gw":null,"g":4},{"id":"makeup-kristofer-buckle","n":"Kristofer Buckle","d":"Makeup","c":"Los Angeles","u":"https://www.instagram.com/kristoferbuckle/","h":"@kristoferbuckle","r":0,"note":null,"t":["bronzed","glowy","classic","old-hollywood","glamorous"],"v":"Bronzed glow and classic Hollywood glam.","k":"Mariah Carey, Blake Lively, Lucy Liu","cf":"H","via":"THR","gw":null,"g":0},{"id":"makeup-michael-anthony","n":"Michael Anthony","d":"Makeup","c":"Los Angeles","u":"https://www.instagram.com/manthony783/","h":"@manthony783","r":0,"note":null,"t":["cat-eye","retro","doll","soft-glam","pin-up"],"v":"Signature cat-eye, doll-like retro glam.","k":"Ariana Grande, Katy Perry","cf":"H","via":"Vogue SG","gw":null,"g":0},{"id":"makeup-rokael-lizama","n":"Rokael Lizama","d":"Makeup","c":"Los Angeles","u":"https://www.instagram.com/rokaelbeauty/","h":"@rokaelbeauty","r":0,"note":null,"t":["flawless","skin","bronzed","glamorous","sculpted"],"v":"Flawless complexion and glam.","k":"Beyoncé, Kardashians; Haus Labs","cf":"H","via":"Refinery29","gw":null,"g":0},{"id":"makeup-maeng-lee-myeong-seon","n":"Maeng / Lee Myeong Seon","d":"Makeup","c":"Seoul / K-Pop","u":"https://www.instagram.com/iammaeng/","h":"@iammaeng","r":0,"note":null,"t":["k-pop","dewy","glass-skin","smoky","soft-goth"],"v":"BLACKPINK's go-to: dewy skin, soft smoky and soft-goth eyes.","k":"BLACKPINK, Enhypen","cf":"H","via":"Mega Asia","gw":null,"g":13},{"id":"makeup-wonjungyo-won-jung-yo","n":"Wonjungyo / Won Jung Yo","d":"Makeup","c":"Seoul / K-Pop","u":"https://www.instagram.com/bit.boot_jungyo/","h":"@bit.boot_jungyo","r":0,"note":null,"t":["k-pop","natural","minimal","youthful","aegyo-sal","glowy"],"v":"TWICE's makeup director: natural, youthful K-beauty.","k":"TWICE, Suzy, LE SSERAFIM","cf":"H","via":"Rolling Stone India","gw":null,"g":4},{"id":"makeup-jo-eun-bee-cho-eun-bee","n":"Jo Eun Bee / Cho Eun Bee","d":"Makeup","c":"Seoul / K-Pop","u":"https://www.instagram.com/biyaaaa/","h":"@biyaaaa","r":0,"note":null,"t":["k-pop","trendy","cat-eye","camera-ready"],"v":"KITTS's top artist: trendy, camera-ready (Jennie's Mantra cat-eye).","k":"aespa, Jennie, Red Velvet","cf":"H","via":"Korea Times","gw":null,"g":4},{"id":"makeup-sunyou","n":"Sunyou","d":"Makeup","c":"Seoul / K-Pop","u":"https://www.instagram.com/bit.boot_sunyou/","h":"@bit.boot_sunyou","r":0,"note":null,"t":["k-pop","idol"],"v":"Bit&Boot makeup artist.","k":"Idol work via Bit&Boot","cf":"L","via":"Bit&Boot","gw":null,"g":4},{"id":"makeup-j0y-h","n":"J0y H","d":"Makeup","c":"Seoul / K-Pop","u":"https://www.instagram.com/bit.boot_j0y.h/","h":"@bit.boot_j0y.h","r":0,"note":null,"t":["k-pop","idol"],"v":"Bit&Boot makeup artist.","k":"Idol work via Bit&Boot","cf":"L","via":"Bit&Boot","gw":null,"g":4},{"id":"makeup-bit-boot","n":"Bit & Boot","d":"Makeup","c":"Seoul / K-Pop","u":"https://www.instagram.com/bit.boot/","h":"@bit.boot","r":0,"note":null,"t":["k-pop","idol","showstopper","polished"],"v":"Major Gangnam idol studio.","k":"BTS, TWICE, NCT 127","cf":"H","via":"Korea Times","gw":null,"g":4},{"id":"makeup-woosun","n":"Woosun","d":"Makeup","c":"Seoul / K-Pop","u":"https://www.instagram.com/woosunofficial/","h":"@woosunofficial","r":0,"note":null,"t":["k-pop","refined","elegant","classic","polished"],"v":"BLACKPINK's longtime studio: refined and elegant.","k":"BLACKPINK, Song Hye-kyo","cf":"H","via":"Korea Times","gw":null,"g":4},{"id":"makeup-a-by-bom","n":"A BY BOM","d":"Makeup","c":"Seoul / K-Pop","u":"https://www.instagram.com/abybom__official/","h":"@abybom__official","r":0,"note":null,"t":["k-pop","idol","polished"],"v":"Apgujeong idol hair & makeup salon.","k":"K-pop idols","cf":"M","via":"Seoul tourism listings","gw":null,"g":4},{"id":"makeup-etienne-ortega","n":"Etienne Ortega","d":"Makeup","c":"Global","u":"https://www.instagram.com/etienneortega/","h":"@etienneortega","r":1,"note":null,"t":["sculpted","bronzed","sultry","lashes","soft-glam"],"v":"Sculpted, sultry bronze glam (team pick).","k":"Kylie Jenner, Kim Kardashian","cf":"H","via":"Well documented","gw":null,"g":0},{"id":"makeup-alexx-mayo","n":"Alexx Mayo","d":"Makeup","c":"Global","u":"https://www.instagram.com/iwantalexx/","h":"@iwantalexx","r":0,"note":null,"t":["colourful","graphic","glitter","bold","playful"],"v":"Bold, colourful graphic glam.","k":"Lizzo","cf":"H","via":"Hypebae","gw":null,"g":13},{"id":"makeup-amber-amos","n":"Amber Amos","d":"Makeup","c":"Global","u":"https://www.instagram.com/ber_amos/","h":"@ber_amos","r":0,"note":null,"t":["flawless","skin","effortless","natural"],"v":"Flawless skin, effortless beauty.","k":"Lil Nas X, Travis Scott, Slick Woods","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-andrew-dahling","n":"Andrew Dahling","d":"Makeup","c":"Global","u":"https://www.instagram.com/1800andrewdahling/","h":"@1800andrewdahling","r":0,"note":null,"t":["drag","club-kid","theatrical","hyper-feminine","extreme","whimsical","colourful","camp"],"v":"Chappell Roan's 'makeup extremist': Club Kid and drag fantasy.","k":"Chappell Roan","cf":"H","via":"Highsnobiety","gw":null,"g":45},{"id":"makeup-ariane-victoria","n":"Ariane Victoria","d":"Makeup","c":"Global","u":"https://www.instagram.com/arianevr/","h":"@arianevr","r":0,"note":null,"t":["natural","glowy","skin","red-carpet"],"v":"Natural glam with skin-like glow.","k":"Lainey Wilson, Luke Combs, Shaboozey (from image tags)","cf":"L","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-aubrey-heller","n":"Aubrey Heller","d":"Makeup","c":"Global","u":null,"h":null,"r":0,"note":null,"t":[],"v":"No portfolio link or public credits found.","k":"Unverified","cf":"L","via":"—","gw":null,"g":0},{"id":"makeup-dalila-bone","n":"Dalila Bone","d":"Makeup","c":"Global","u":"https://www.instagram.com/dalila_mua/","h":"@dalila_mua","r":0,"note":null,"t":["glowy","fresh","fashion"],"v":"Fashion and celebrity makeup.","k":"Naomi Campbell, Rina Sawayama, Letitia Wright, Zayn","cf":"M","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-dani-guinsberg","n":"Dani Guinsberg","d":"Makeup","c":"Global","u":"https://www.instagram.com/daniguinsbergmua/","h":"@daniguinsbergmua","r":0,"note":null,"t":["red-carpet","polished","classic"],"v":"UK red-carpet makeup.","k":"Tanya Reynolds, Robert Eggers; Balmain, Lancôme","cf":"M","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-daniel-sallstrom","n":"Daniel Sallstrom","d":"Makeup","c":"Global","u":"https://www.instagram.com/daniel_s_makeup","h":"@daniel_s_makeup","r":0,"note":null,"t":["avant-garde","colourful","drag","subculture","hedonistic","goth","black-metal"],"v":"Hedonistic avant-garde: joyful colour, drag and subculture.","k":"Mowalola, Tilda Swinton, Michèle Lamy","cf":"H","via":"Dazed 100","gw":null,"g":57},{"id":"makeup-dillon-pena","n":"Dillon Pena","d":"Makeup","c":"Global","u":"https://www.instagram.com/dillonpena/","h":"@dillonpena","r":0,"note":null,"t":["natural","skin","glowy","fresh"],"v":"Skin-like glow from within.","k":"Beyoncé, Paloma Elsesser, Nick Jonas","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-dom-della","n":"Dom Della","d":"Makeup","c":"Global","u":"https://www.instagram.com/domdella/","h":"@domdella","r":0,"note":null,"t":["graphic","winged-liner","bold-brow","polished"],"v":"Sharp wing, strong brow, high-impact polish.","k":"LA editorial","cf":"L","via":"Visie","gw":null,"g":4},{"id":"makeup-elie-maalouf","n":"Elie Maalouf","d":"Makeup","c":"Global","u":"https://www.instagram.com/eliemaaloufmakeup/","h":"@eliemaaloufmakeup","r":0,"note":null,"t":["detailed","glamorous","polished"],"v":"Meticulous red-carpet glam.","k":"Jennifer Coolidge, Tati Gabrielle","cf":"M","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-rob-scheppy","n":"Rob Scheppy","d":"Makeup","c":"Global","u":"https://www.instagram.com/robscheppy/","h":"@robscheppy","r":0,"note":null,"t":["sculpted","overlined","glamorous","bronzed"],"v":"Kardashian-era sculpt and overlined lips.","k":"Kardashian-Jenners, Karol G, Julia Michaels","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-raoul-jandre","n":"Raoul Jandre","d":"Makeup","c":"Global","u":"https://www.instagram.com/raoulalejandre","h":"@raoulalejandre","r":0,"note":null,"t":["glamorous","fierce","vibrant","playful","provocative"],"v":"Fierce, vibrant, playful glam (H&M Beauty's global artist).","k":"Zendaya, Willow Smith, Alexa Demie, Lil Nas X","cf":"H","via":"Coveteur","gw":null,"g":4},{"id":"makeup-saisha-beecham","n":"Saisha Beecham","d":"Makeup","c":"Global","u":"https://www.instagram.com/saishabeecham/","h":"@saishabeecham","r":0,"note":null,"t":["polished","skin","classic","red-carpet"],"v":"'The Enhancer': perfected, polished skin.","k":"Beyoncé (Black Is King), Usher, Chadwick Boseman","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-sean-harris","n":"Sean Harris","d":"Makeup","c":"Global","u":"https://www.instagram.com/seanharrismakeup/","h":"@seanharrismakeup","r":0,"note":null,"t":["fresh","clean","skin","natural"],"v":"Fresh, clean-canvas makeup.","k":"Lori Harvey, Laura Harrier, Justine Skye","cf":"H","via":"The Only Agency","gw":null,"g":0},{"id":"makeup-timothy-mackay","n":"Timothy MacKay","d":"Makeup","c":"Global","u":"https://www.instagram.com/timmackaybeauty/","h":"@timmackaybeauty","r":0,"note":null,"t":["runway","polished","editorial"],"v":"MAC-trained runway and editorial.","k":"Paula Abdul, Melissa Fumero","cf":"M","via":"The Only Agency","gw":null,"g":0}]</script>
+<script>
+(function(){
+const ALL=JSON.parse(document.getElementById('data').textContent);
+const BY=Object.fromEntries(ALL.map(a=>[a.id,a]));
+const $=id=>document.getElementById(id);
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// aesthetic picks → the profile tags they pull toward
+const VIBEMAP={
+  'Avant-garde & strange':['avant-garde','experimental','surreal','conceptual','prosthetics','insect','club-kid','ugly-pretty','character','art','underground'],
+  'Ethereal / elfin':['ethereal','angelic','otherworldly','romantic','whimsical','fantasy','soft','dewy','glowy','fluid'],
+  'Cyber & futurist':['futuristic','metallic','sculptural','graphic','neon','wigs','illusion','sculpted'],
+  'Goth / dark romance':['goth','soft-goth','dark','black-metal','monochrome','new-romantic','moody','cinematic'],
+  'Anime & K-pop':['k-pop','doll','colourful','y2k','glitter','cat-eye','idol'],
+  'Punk & grunge':['punk','grunge','rock','edgy','alternative','underground','street'],
+  'Drag & theatre':['drag','camp','theatrical','transformative','extreme','statement','maximalist'],
+  'Red-carpet polish':['red-carpet','polished','classic','elegant','couture','glamorous','sculpted'],
+  'Undone & natural':['natural','undone','effortless','fresh','skin','minimal','lived-in','clean']};
+const VIBES=Object.keys(VIBEMAP);
+// search words → profile tags
+const SYN={
+  colorful:['colourful','neon','glitter','vibrant','rainbow','bright'],colourful:['colourful','neon','glitter','vibrant'],bright:['colourful','neon','vibrant'],rainbow:['colourful','glitter'],neon:['neon','colourful'],
+  simple:['minimal','natural','fresh','clean','effortless','skin','sleek'],minimal:['minimal','sleek','natural','clean'],natural:['natural','fresh','skin','effortless','lived-in'],clean:['clean','fresh','minimal','skin'],subtle:['natural','minimal','soft'],
+  ethereal:['ethereal','angelic','otherworldly','fluid','romantic','soft','dewy','glowy'],fairy:['ethereal','whimsical','fantasy','angelic'],elf:['ethereal','otherworldly','fantasy','angelic'],elfin:['ethereal','otherworldly','fantasy'],angelic:['angelic','ethereal'],dreamy:['ethereal','romantic','soft'],soft:['soft','dewy','natural','romantic'],romantic:['romantic','ethereal','undone'],
+  dark:['dark','goth','soft-goth','black-metal','monochrome','moody'],goth:['goth','soft-goth','dark','black-metal','new-romantic'],gothic:['goth','dark'],witch:['goth','dark'],vampire:['goth','dark'],moody:['moody','dark','cinematic'],black:['monochrome','dark','black-metal'],
+  weird:['avant-garde','experimental','surreal','prosthetics','insect','ugly-pretty','club-kid'],strange:['avant-garde','experimental','surreal'],alien:['avant-garde','otherworldly','prosthetics','surreal','futuristic'],avant:['avant-garde','experimental','conceptual'],art:['art','conceptual','avant-garde'],experimental:['experimental','avant-garde'],
+  cyber:['futuristic','metallic','sculptural','graphic','neon','avant-garde'],futuristic:['futuristic','metallic','sculptural'],scifi:['futuristic','metallic','otherworldly'],robot:['futuristic','metallic'],metal:['metallic','black-metal'],chrome:['metallic'],metallic:['metallic'],
+  anime:['doll','cat-eye','wigs','glitter','y2k','k-pop'],kawaii:['doll','colourful','k-pop'],kpop:['k-pop','idol'],korean:['k-pop'],idol:['k-pop','idol'],
+  glam:['glamorous','full-glam','soft-glam','sculpted','bronzed'],glamorous:['glamorous','full-glam'],diva:['diva','glamorous','volume'],sculpted:['sculpted','snatched'],bronze:['bronzed'],glow:['glowy','dewy','skin'],glowy:['glowy','dewy'],dewy:['dewy','glass-skin','glowy'],
+  punk:['punk','grunge','edgy','rock'],grunge:['grunge','punk','alternative'],rock:['rock','punk','edgy'],edgy:['edgy','punk','rock'],
+  drag:['drag','camp','club-kid','extreme'],camp:['camp','drag','theatrical'],theatrical:['theatrical','transformative','drag','stage'],costume:['theatrical','transformative','wigs'],dramatic:['dramatic','theatrical','statement'],
+  sexy:['sexy','bombshell','sultry'],wig:['wigs'],wigs:['wigs'],hair:[],colour:['colour'],color:['colour','colourful'],
+  vintage:['vintage','retro','60s','70s','old-hollywood'],retro:['retro','vintage','pin-up'],y2k:['y2k'],
+  street:['street','streetwear','hip-hop'],menswear:['menswear','tailoring'],tailoring:['tailoring','menswear','sharp'],western:['western','country'],country:['country','western'],
+  wings:['angelic','sculptural','ethereal'],sculptural:['sculptural','wigs'],couture:['couture','high-fashion'],editorial:['editorial','high-fashion']};
+const QUICK=['ethereal','dark','colourful','simple','avant-garde','cyber','anime','drag','glam','punk','wigs','glowy'];
+let me={ids:[],stars:[],passes:[],vibes:[],persona:null};let docs={};let myId=null,db=null,user=null,sample=null,canWrite=true,profiles={};
+const history=[];let disc='All';let streak=0;let deckFilter=null;
+
+// ---------- visuals: each artist's card face is tinted by their vibe tags
+const TAGHUE=[['goth',275],['dark',265],['black-metal',250],['soft-goth',285],['avant-garde',300],['futuristic',185],['metallic',200],['cyber',185],['ethereal',220],['angelic',210],['otherworldly',230],['k-pop',330],['colourful',320],['drag',315],['camp',320],['punk',345],['grunge',20],['rock',350],['natural',30],['glowy',35],['bronzed',25],['classic',40],['polished',260],['menswear',230],['country',28]];
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+function hue(a){const m=TAGHUE.find(([t])=>a.t.includes(t));return (m?m[1]:300)+(hash(a.n)%24)-12}
+function face(a){const H=hue(a);const dark=a.t.some(t=>/goth|dark|black/.test(t));const L=dark?32:48;
+  return `radial-gradient(110% 80% at 20% 10%, hsl(${H+30} 95% ${L+22}% / .95) 0%, transparent 55%), radial-gradient(90% 80% at 90% 100%, hsl(${H-40} 90% ${L-10}%) 0%, transparent 60%), linear-gradient(160deg, hsl(${H} 70% ${L}%), hsl(${H-20} 80% ${Math.max(10,L-26)}%))`}
+function sigil(a){const h=hash(a.id);const n=5+h%4,R=38,cx=50,cy=50;const pts=[];for(let i=0;i<n;i++){const ang=(i/n)*Math.PI*2+(h%7)/7;pts.push([cx+R*Math.cos(ang),cy+R*Math.sin(ang)])}
+  let d='';for(let i=0;i<n;i++){const j=(i*(2+h%3))%n;d+=`M${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)}L${pts[j][0].toFixed(1)} ${pts[j][1].toFixed(1)}`}
+  const ns='http://www.w3.org/2000/svg';const s=document.createElementNS(ns,'svg');s.setAttribute('viewBox','0 0 100 100');s.setAttribute('preserveAspectRatio','xMidYMid slice');s.classList.add('sigil');s.setAttribute('aria-hidden','true');
+  const mk=(t,at)=>{const e=document.createElementNS(ns,t);for(const k in at)e.setAttribute(k,at[k]);s.append(e)};
+  mk('circle',{cx,cy,r:R,fill:'none',stroke:'rgba(255,255,255,.55)','stroke-width':'.5'});mk('circle',{cx,cy,r:R-6,fill:'none',stroke:'rgba(255,255,255,.3)','stroke-width':'.4','stroke-dasharray':'1 2'});
+  mk('path',{d,fill:'none',stroke:'rgba(255,255,255,.5)','stroke-width':'.45'});pts.forEach(p=>mk('circle',{cx:p[0],cy:p[1],r:1.2,fill:'#fff'}));return s}
+function initials(n){const w=n.replace(/[^\p{L}\p{N}& ]/gu,' ').trim().split(/\s+/);return(w.length>1?w[0][0]+w[w.length-1][0]:w[0].slice(0,2)).toUpperCase()}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function safeUrl(u){return typeof u==='string'&&/^https:\/\//.test(u)?u:null}
+function segs(g){const w=el('span','segs');const on=Math.max(1,Math.ceil(g/20));for(let i=0;i<5;i++){const s=el('i');if(i<on)s.className='on';w.append(s)}return w}
+function gWord(g){return g>=40?'Very Grimes':g>=15?'Some Grimes energy':'Less her usual vibe'}
+
+// ---------- fx
+function burst(kind,x,y){if(REDUCE)return;const fx=$('fx');const set=kind==='star'?['✧','✦','✧','⋆']:['♥','✦','♡','✧'];const n=kind==='pass'?0:kind==='star'?22:14;
+  for(let i=0;i<n;i++){const s=el('span','p',set[i%set.length]);const ang=Math.random()*Math.PI*2,dist=80+Math.random()*170;
+    s.style.left=x+'px';s.style.top=y+'px';s.style.color=['#FF3EA5','#3BE8D8','#A07CFF','#EBC47E'][i%4];
+    s.style.setProperty('--dx',Math.cos(ang)*dist+'px');s.style.setProperty('--dy',(Math.sin(ang)*dist-60)+'px');s.style.setProperty('--r',(Math.random()*240-120)+'deg');
+    s.style.fontSize=(14+Math.random()*16)+'px';fx.append(s);setTimeout(()=>s.remove(),1100)}}
+let tTimer;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tTimer);tTimer=setTimeout(()=>t.classList.remove('on'),2400)}
+function overlay(big,txt,btn,cb){$('ovBig').textContent=big;$('ovTxt').textContent=txt;$('ovBtn').textContent=btn||'KEEP GOING';$('overlay').hidden=false;$('ovBtn').onclick=()=>{$('overlay').hidden=true;cb&&cb()};$('ovBtn').focus()}
+$('overlay').addEventListener('click',e=>{if(e.target.id==='overlay')$('overlay').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('overlay').hidden=true;$('intro').hidden=true}});
+
+// ---------- taste model (tags)
+function weights(){const w={};const add=(id,v)=>{const a=BY[id];if(!a)return;[...a.t,'d:'+a.d].forEach(f=>w[f]=(w[f]||0)+v)};
+  me.ids.forEach(id=>add(id,1));me.stars.forEach(id=>add(id,1.8));me.passes.forEach(id=>add(id,-.5));return w}
+function vibeTags(){return new Set(me.vibes.flatMap(v=>VIBEMAP[v]||[]))}
+function score(a,w,vt){let s=(a.r?2:0)+(a.gw?3:0)+a.g/30;a.t.forEach(t=>{s+=(w[t]||0)*.6;if(vt.has(t))s+=1.4});s+=(w['d:'+a.d]||0)*.2;return s}
+function shared(a,b){return a.t.filter(t=>b.t.includes(t)&&t!=='idol')}
+function because(a){const liked=[...me.stars,...me.ids].map(i=>BY[i]).filter(Boolean);let best=null,bs=[];
+  liked.forEach(l=>{const s=shared(a,l);if(s.length>bs.length){best=l;bs=s}});
+  return best&&bs.length>=2?`Because you liked ${best.n} · ${bs.slice(0,2).join(' + ')}`:null}
+const liked=()=>[...new Set([...me.stars,...me.ids])];
+const seen=()=>new Set([...me.ids,...me.stars,...me.passes]);
+function queue(){const s=seen(),w=weights(),vt=vibeTags();return ALL.filter(a=>!s.has(a.id)&&(disc==='All'||a.d===disc)&&(!deckFilter||deckFilter.ids.has(a.id)))
+  .map((a,i)=>({a,sc:score(a,w,vt)-i*1e-4})).sort((x,y)=>y.sc-x.sc).map(x=>x.a)}
+
+// ---------- card
+const stage=$('stage');
+function card(a,top,hits){
+  const c=el('article','card'+(a.r?' rec':'')+(a.gw?' gw':'')+(top?' top enter':''));c.dataset.id=a.id;
+  const f=el('div','face');f.style.setProperty('--face',face(a));
+  f.append(sigil(a),el('div','holo'),el('div','scan'),el('span','disc','◈ '+a.d.toUpperCase()),el('span','ini',initials(a.n)));
+  const bd=el('div','badges');if(a.gw)bd.append(el('span','badge gw','✧ Worked with Grimes'));if(a.r)bd.append(el('span','badge rec','★ Mitchell pick'));f.append(bd);
+  const b=top&&because(a);if(b)f.append(el('span','because',b));
+  const gm=el('div','gm');gm.append(segs(a.g),el('span',null,gWord(a.g)));f.append(gm);
+  f.append(el('span','stamp like','♥ YES'),el('span','stamp nope','NOPE'),el('span','stamp obs','✧ OBSESSED'));
+  const m=el('div','meta');m.append(el('span','city',a.c.toUpperCase()),el('h3',null,a.n),el('div','vline',a.v));
+  m.append(tagRow(a,hits,3));
+  if(a.k&&a.cf!=='L')m.append(knownLine(a));
+  if(a.cf==='L')m.append(el('span','thin','Not much info online. Tap “Their work” to judge.'));
+  c.append(f,m);return c}
+function tagRow(a,hits,max){const r=el('div','tags');const order=[...a.t].sort((x,y)=>(hits&&hits.has(y)?1:0)-(hits&&hits.has(x)?1:0));
+  order.slice(0,max).forEach(t=>r.append(el('span','tag'+(hits&&hits.has(t)?' hit':''),t)));return r}
+function shortK(k){return k.split(/[,;]/).slice(0,2).join(',').trim()}
+function knownLine(a,full){const k=el('div','known');k.append(el('span','kf','Worked with: '));k.append(document.createTextNode(full?a.k:shortK(a.k)));k.title=a.k;return k}
+function stats(){const total=ALL.length,s=seen().size;$('ringFg').setAttribute('stroke-dashoffset',119.4*(1-s/total));$('ringTxt').textContent=Math.round(100*s/total)+'%';
+  $('nLike').textContent=me.ids.length+me.stars.length;$('nStar').textContent=me.stars.length}
+function renderStack(){
+  stage.textContent='';const q=queue();stats();$('undo').disabled=!history.length;
+  $('fpill').hidden=!deckFilter;if(deckFilter)$('fpillTxt').textContent=`Search: “${deckFilter.label}” · ${q.length} left`;
+  const ctrls=['like','nope','star'];
+  if(!q.length){const d=el('div','done');const i=el('div');i.append(el('h3',null,deckFilter?'Search cleared':disc==='All'?'All seen':'All of '+disc),el('p',null,deckFilter?'You’ve swiped every match for that search.':'Time to meet your squad.'));
+    const bt=el('button','pill hot',deckFilter?'BACK TO FULL DECK':'✧ REVEAL MY SQUAD');bt.type='button';bt.onclick=()=>{if(deckFilter){deckFilter=null;renderStack()}else{show('squad');revealSquad()}};i.append(bt);d.append(i);stage.append(d);
+    ctrls.forEach(k=>$(k).disabled=true);$('peek').removeAttribute('href');$('peek').setAttribute('aria-disabled','true');return}
+  ctrls.forEach(k=>$(k).disabled=false);
+  const hits=deckFilter?deckFilter.tags:vibeTags();
+  q.slice(0,3).reverse().forEach((a,i,arr)=>{const top=i===arr.length-1;const c=card(a,top,hits);const depth=arr.length-1-i;
+    c.style.transform=`translateY(${depth*12}px) scale(${1-depth*.045})`;c.style.zIndex=10-depth;if(top)attachDrag(c);stage.append(c)});
+  $('sky').style.setProperty('--hue',hue(q[0]));
+  const u=safeUrl(q[0].u);const p=$('peek');if(u){p.href=u;p.removeAttribute('aria-disabled')}else{p.removeAttribute('href');p.setAttribute('aria-disabled','true')}
+}
+function attachDrag(c){
+  let x0=0,y0=0,dx=0,dy=0,down=false,pid=null;const f=c.querySelector('.face');
+  const S={like:c.querySelector('.stamp.like'),nope:c.querySelector('.stamp.nope'),obs:c.querySelector('.stamp.obs')};
+  c.addEventListener('pointermove',e=>{const r=f.getBoundingClientRect();f.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3));f.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3));
+    if(!down||e.pointerId!==pid)return;dx=e.clientX-x0;dy=e.clientY-y0;c.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/16}deg)`;
+    const up=dy<-60&&Math.abs(dy)>Math.abs(dx);S.like.style.opacity=up?0:Math.max(0,Math.min(1,dx/90));S.nope.style.opacity=up?0:Math.max(0,Math.min(1,-dx/90));S.obs.style.opacity=up?Math.min(1,(-dy-60)/70):0});
+  c.addEventListener('pointerdown',e=>{if(e.button!==0)return;down=true;pid=e.pointerId;x0=e.clientX;y0=e.clientY;dx=dy=0;c.setPointerCapture(pid);c.classList.add('dragging');c.classList.remove('enter')});
+  const end=()=>{if(!down)return;down=false;c.classList.remove('dragging');
+    if(dy<-110&&Math.abs(dy)>Math.abs(dx))decide('star');else if(dx>100)decide('like');else if(dx<-100)decide('pass');else{c.style.transform='';Object.values(S).forEach(s=>s.style.opacity=0)}};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+}
+function fling(dir){const c=stage.querySelector('.card.top');if(!c)return Promise.resolve();c.classList.remove('enter');
+  c.querySelector(dir==='like'?'.stamp.like':dir==='star'?'.stamp.obs':'.stamp.nope').style.opacity=1;
+  const r=c.getBoundingClientRect();burst(dir,r.left+r.width/2,r.top+r.height/2.6);
+  c.style.transform=dir==='star'?'translate(0,-720px) rotate(-6deg) scale(1.05)':`translate(${dir==='like'?660:-660}px,40px) rotate(${dir==='like'?26:-26}deg)`;c.style.opacity='0';
+  return new Promise(r=>setTimeout(r,REDUCE?0:280))}
+let busy=false;
+async function decide(dir){if(busy)return;const c=stage.querySelector('.card.top');if(!c)return;busy=true;const id=c.dataset.id;
+  await fling(dir);setTaste(id,dir);history.push({id,dir});busy=false;renderStack();moment(id,dir)}
+function setTaste(id,dir){me.ids=me.ids.filter(x=>x!==id);me.passes=me.passes.filter(x=>x!==id);me.stars=me.stars.filter(x=>x!==id);
+  if(dir==='like')me.ids.push(id);else if(dir==='pass')me.passes.push(id);else if(dir==='star')me.stars.push(id);save();renderAll()}
+const LINES={like:['Into it.','Saved to the shortlist.','Noted.','Yes, that one.'],star:['Obsessed. Pinned to the top.','Main character energy.','That’s a ✧.'],pass:['Next.','Not the vibe.','Moving on.']};
+function moment(id,dir){const a=BY[id];const n=seen().size;if(dir==='pass')streak=0;else streak++;
+  const others=Object.entries(docs).filter(([u,d])=>u!==myId&&(d.ids.includes(id)||d.stars.includes(id))).map(([u])=>u);
+  if(dir!=='pass'&&others.length){const nm=others.map(u=>(profiles[u]&&profiles[u].name)||'someone').slice(0,2).join(' & ');overlay("It's a match",`You and ${nm} both like ${a.n}.`,'LOVE THAT');return}
+  if(dir!=='pass'&&a.gw){toast('✧ '+a.n+': '+a.gw.toLowerCase());return}
+  if(dir!=='pass'&&a.r){toast('★ '+a.n+' is a Mitchell pick too');return}
+  const half=Math.round(ALL.length/2);const marks={10:'Your taste is taking shape.',25:'Check For You for picks.',[half]:'Halfway through the bible.',100:'Almost there.'};
+  if(marks[n]){overlay(n===half?'Halfway':n+' down',marks[n],'KEEP SWIPING');return}
+  if(streak===5){toast('5 likes in a row. You know what you want.');return}
+  if(Math.random()<.35)toast(LINES[dir][Math.floor(Math.random()*LINES[dir].length)])}
+$('like').onclick=()=>decide('like');$('nope').onclick=()=>decide('pass');$('star').onclick=()=>decide('star');
+$('undo').onclick=()=>{const h=history.pop();if(!h)return;setTaste(h.id,'clear');renderStack();toast('Undone')};
+$('fpillX').onclick=()=>{deckFilter=null;renderStack()};
+document.addEventListener('keydown',e=>{if(!$('overlay').hidden||!$('intro').hidden||$('p-swipe').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  const k=e.key;if(k==='ArrowRight')decide('like');else if(k==='ArrowLeft')decide('pass');else if(k==='ArrowUp')decide('star');else if(k==='z'||k==='Backspace')$('undo').click();else if(k==='v'){const p=$('peek');if(p.href)p.click()}else return;e.preventDefault()});
+
+function discChips(host,get,set){['All','Styling','Hair','Makeup'].forEach(d=>{const b=el('button','chip',d);b.type='button';b.dataset.d=d;b.setAttribute('aria-pressed',d===get());
+  b.onclick=()=>{set(d);[...host.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===d))};host.append(b)})}
+discChips($('discChips'),()=>disc,d=>{disc=d;renderStack()});
+VIBES.forEach(v=>{const b=el('button','chip vibe',v);b.type='button';b.dataset.v=v;b.onclick=()=>{
+  if(me.vibes.includes(v))me.vibes=me.vibes.filter(x=>x!==v);else{if(me.vibes.length>=3)me.vibes.shift();me.vibes.push(v);const r=b.getBoundingClientRect();burst('like',r.left+r.width/2,r.top)}
+  save();syncVibes();renderStack()};$('vibes').append(b)});
+function syncVibes(){[...$('vibes').children].forEach(b=>b.setAttribute('aria-pressed',me.vibes.includes(b.dataset.v)))}
+try{if(!localStorage.getItem('glam-intro')){$('intro').hidden=false;$('introBtn').focus()}}catch(e){}
+$('introBtn').onclick=()=>{$('intro').hidden=true;try{localStorage.setItem('glam-intro','1')}catch(e){}};
+
+function show(k){['swipe','search','squad','foryou','sl'].forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===k);$('p-'+x).hidden=x!==k});
+  if(k==='foryou')renderQuick();if(k==='squad')renderSquad(false);if(k==='search'){renderSearch();setTimeout(()=>$('q').focus({preventScroll:true}),50)}}
+['swipe','search','squad','foryou','sl'].forEach(k=>$('t-'+k).onclick=()=>show(k));
+
+// ---------- vibe search
+let qdisc='All',lastResults=[];
+discChips($('qdisc'),()=>qdisc,d=>{qdisc=d;renderSearch()});
+QUICK.forEach(w=>{const b=el('button','chip',w);b.type='button';b.onclick=()=>{const q=$('q');const cur=q.value.trim();q.value=cur.split(/[\s,]+/).includes(w)?cur:(cur?cur+' ':'')+w;renderSearch()};$('qchips').append(b)});
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function parse(q){const words=norm(q).split(/[\s,]+/).map(w=>w.replace(/[^a-z0-9&-]/g,'')).filter(Boolean);const tags=new Set();
+  words.forEach(w=>{const key=w.replace(/-/g,'');(SYN[w]||SYN[key]||[]).forEach(t=>tags.add(t));ALL.forEach(a=>a.t.forEach(t=>{if(t===w||t.replace(/-/g,'')===key||(w.length>3&&t.startsWith(w)))tags.add(t)}))});return{words,tags}}
+function searchScore(a,P){if(!P.words.length)return 1;let s=0;const hay=norm([a.n,a.v,a.k||'',a.c,a.d,a.h||''].join(' '));
+  a.t.forEach(t=>{if(P.tags.has(t))s+=3});P.words.forEach(w=>{if(w.length>2&&hay.includes(w))s+=2});return s}
+function renderSearch(){const P=parse($('q').value);const sort=$('qsort').value;
+  let res=ALL.filter(a=>qdisc==='All'||a.d===qdisc).map(a=>({a,s:searchScore(a,P)})).filter(x=>x.s>0);
+  if(sort==='grimes')res.sort((x,y)=>y.a.g-x.a.g||y.s-x.s);else if(sort==='az')res.sort((x,y)=>x.a.n.localeCompare(y.a.n));else res.sort((x,y)=>y.s-x.s||y.a.g-x.a.g);
+  lastResults=res.map(x=>x.a);$('qcount').textContent=res.length+(res.length===1?' ARTIST':' ARTISTS');$('qswipe').disabled=!res.length;
+  const G=$('qgrid');G.textContent='';if(!res.length){G.append(el('p','empty','No artists match. Try a broader word like dark, soft, glam or colourful.'));return}
+  ['Styling','Hair','Makeup'].forEach(d=>{const list=res.filter(x=>x.a.d===d);if(!list.length)return;
+    const h=el('div','group');h.append(el('h3',null,d),el('span',null,list.length+(list.length===1?' ARTIST':' ARTISTS')));G.append(h);
+    const lim=openGroups.has(d)?list.length:6;list.slice(0,lim).forEach(x=>G.append(tile(x.a,P.tags,true)));
+    if(list.length>lim){const m=el('button','pill ghost more',`SHOW ALL ${list.length} ${d.toUpperCase()}`);m.type='button';m.onclick=()=>{openGroups.add(d);renderSearch()};G.append(m)}})}
+const openGroups=new Set();
+let qT;$('q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(()=>{openGroups.clear();renderSearch()},120)});$('qsort').onchange=renderSearch;
+$('qswipe').onclick=()=>{if(!lastResults.length)return;deckFilter={ids:new Set(lastResults.map(a=>a.id)),tags:parse($('q').value).tags,label:$('q').value.trim()||qdisc};show('swipe');renderStack()};
+
+// ---------- tile (search, picks, quick)
+function tile(a,hits,withTags,why){
+  const p=el('div','tile'+(a.r?' rec':'')+(a.gw?' gw':''));const r1=el('div','row1');const sw=el('div','sw',initials(a.n));sw.style.setProperty('--face',face(a));
+  const t=el('div','t');t.append(el('b',null,a.n),el('small',null,(a.d+' · '+a.c).toUpperCase()));
+  r1.append(sw,t);p.append(r1);
+  const body=el('div','body');
+  if(a.gw)body.append(el('span','thin','✧ '+a.gw));else if(a.r)body.append(el('span','thin','★ Mitchell pick'));
+  if(why)body.append(el('div','why',why));else body.append(el('div',null,a.v));if(withTags)body.append(tagRow(a,hits,3));
+  if(a.k&&a.cf!=='L')body.append(knownLine(a));if(a.cf==='L')body.append(el('span','thin','Not much info online'));p.append(body);
+  const acts=el('div','acts');const on=liked().includes(a.id);
+  const l=el('button','mini'+(on?' on':''),on?'♥ LIKED':'♡ LIKE');l.type='button';l.onclick=e=>{const rr=e.target.getBoundingClientRect();if(!on)burst('like',rr.left+rr.width/2,rr.top);setTaste(a.id,on?'clear':'like');if(!$('p-search').hidden)renderSearch()};
+  const n=el('button','mini','PASS');n.type='button';n.onclick=()=>{setTaste(a.id,'pass');if(!$('p-search').hidden)renderSearch()};
+  const v=el('a','mini','VIEW ↗');const u=safeUrl(a.u);if(u){v.href=u;v.target='_blank';v.rel='noopener'}else v.setAttribute('aria-disabled','true');
+  acts.append(l,n,v);p.append(acts);return p}
+
+// ---------- squad
+function squadPicks(){const w=weights(),vt=vibeTags();return['Styling','Hair','Makeup'].map(d=>{
+  const pool=[...me.stars.map(id=>({id,b:3})),...me.ids.map(id=>({id,b:1}))].map(x=>({a:BY[x.id],b:x.b})).filter(x=>x.a&&x.a.d===d);
+  pool.sort((x,y)=>(y.b+score(y.a,w,vt))-(x.b+score(x.a,w,vt)));return{d,a:pool[0]&&pool[0].a,star:pool[0]&&pool[0].b===3}})}
+function renderSquad(showIt){const S=$('squad');S.textContent='';const sp=squadPicks();
+  sp.forEach(({d,a,star},i)=>{const slot=el('div','slot');const fl=el('div','flip');const back=el('div','side back','◈ '+d.toUpperCase()+' ◈');const front=el('div','side front');
+    if(a){front.style.setProperty('--face',face(a));front.append(el('span','ini',initials(a.n)),el('span','l',(d+(star?' · ✧ OBSESSED':'')).toUpperCase()),el('b',null,a.n),el('span','em',a.t.slice(0,3).join(' · ')));
+      const u=safeUrl(a.u);if(u){const l=el('a',null,'VIEW WORK ↗');l.href=u;l.target='_blank';l.rel='noopener';front.append(l)}}
+    else{front.style.setProperty('--face','linear-gradient(160deg,#2b2338,#110e18)');front.append(el('span','l',d.toUpperCase()),el('span','em','Like a '+d.toLowerCase()+' artist to fill this seat.'))}
+    fl.append(back,front);slot.append(fl);S.append(slot);if(showIt)setTimeout(()=>slot.classList.add('shown'),REDUCE?0:250+i*350)});
+  const filled=sp.filter(x=>x.a).length;$('squadNote').textContent=filled===3?'':filled?`${3-filled} seat${filled===2?'':'s'} still open. Keep swiping.`:'Swipe right on a few artists to build your squad.';
+  if(me.persona){$('persona').textContent=me.persona.name;$('personaLine').textContent=me.persona.line}}
+function revealSquad(){renderSquad(true);if(squadPicks().filter(x=>x.a).length===3&&!REDUCE)setTimeout(()=>{const r=$('squad').getBoundingClientRect();burst('star',r.left+r.width/2,r.top+40)},1300)}
+$('reveal').onclick=revealSquad;
+$('nameLook').onclick=async()=>{
+  if(!sample){toast('Naming your look needs the Claude app');return}
+  const lk=liked().map(i=>BY[i]).filter(Boolean);if(lk.length<2&&!me.vibes.length){toast('Like a few artists or pick an aesthetic first');return}
+  const btn=$('nameLook');btn.disabled=true;$('persona').textContent='Naming your look…';
+  try{const r=await sample.json(`Invent a playful, chic 2–4 word name for this person's glam aesthetic (like a magazine coverline, e.g. "Cyber Fairy Goth"), plus one witty sentence (under 22 words) describing it. Base it on their chosen aesthetics and the vibe tags of artists they liked. Don't use real people's names.
+Aesthetics: ${me.vibes.join(', ')||'none'}
+Liked (✧ = obsessed): ${lk.map(a=>(me.stars.includes(a.id)?'✧ ':'')+a.d+' artist with vibe: '+a.t.slice(0,5).join(', ')).join('; ')}
+Reply with only JSON: {"name":"...","line":"..."}`,{modelTier:'quick',cache:false});
+    if(r&&typeof r.name==='string'){me.persona={name:r.name.slice(0,60),line:String(r.line||'').slice(0,200)};save();renderSquad(false);const b=btn.getBoundingClientRect();burst('star',b.left+b.width/2,b.top)}else $('persona').textContent=''}
+  catch(e){$('persona').textContent=me.persona?me.persona.name:'';toast(e&&(e.code==='not_granted'||e.code==='sampling_disabled')?'Claude isn’t enabled for this page':'Couldn’t name it just now. Try again.')}
+  finally{btn.disabled=false}};
+
+// ---------- For you
+function renderQuick(){const Q=$('quick');Q.textContent='';if(!liked().length){Q.append(el('p','empty','Like a few artists to see matches here.'));return}
+  const likedTags=new Set(liked().flatMap(i=>BY[i]?BY[i].t:[]));queue().slice(0,6).forEach(a=>Q.append(tile(a,likedTags,true,because(a))))}
+let lastPicks=null;
+function renderPicks(){const P=$('picks');P.textContent='';if(!lastPicks)return;const lt=new Set(liked().flatMap(i=>BY[i]?BY[i].t:[]));
+  lastPicks.forEach(r=>{const a=BY[r.id];if(a&&!me.passes.includes(a.id))P.append(tile(a,lt,true,r.why))})}
+let ctl=null;$('stopBtn').onclick=()=>ctl&&ctl.abort();
+$('askBtn').onclick=async()=>{
+  if(!sample){$('askNote').textContent='Recommendations work when this page is opened in Claude.';return}
+  if(seen().size<3&&!me.vibes.length){$('askNote').textContent='Swipe on at least 3 artists, or pick an aesthetic, first.';return}
+  const s=seen();const fmt=a=>`${a.id} | ${a.n} | ${a.d} | ${a.c} | vibe: ${a.t.join(', ')} | ${a.v} | known for: ${a.k}${a.r?' | team recommendation':''}${a.gw?' | '+a.gw:''}${a.cf==='L'?' | limited info':''}`;
+  const cand=ALL.filter(a=>!s.has(a.id));if(!cand.length){$('askNote').textContent="You've already rated everyone.";return}
+  const prompt=`You are helping the musician Grimes choose glam artists (styling, hair, makeup). Her public aesthetic: elfin fantasy (Lord of the Rings, Dune), cyborg and post-human sci-fi, anime and visual-kei (Hatsune Miku, Kyary Pamyu Pamyu, Dir En Grey), angel wings and sculptural couture (Iris van Herpen, Rodarte), punk-meets-fairytale, black-and-pink grunge, glitch and video-game UI. Use this as background, but weigh her actual swipes most.
+Her chosen aesthetics: ${me.vibes.join(', ')||'(none)'}
+OBSESSED:\n${me.stars.map(i=>BY[i]).filter(Boolean).map(fmt).join('\n')||'(none)'}
+LIKED:\n${me.ids.map(i=>BY[i]).filter(Boolean).map(fmt).join('\n')||'(none)'}
+PASSED:\n${me.passes.map(i=>BY[i]).filter(Boolean).map(fmt).join('\n')||'(none)'}
+CANDIDATES (id | name | discipline | base | vibe tags | description | known for):\n${cand.map(fmt).join('\n')}
+Rules: Ground every reason in the candidate's vibe tags, description and credits given here. Don't invent clients or credits. Weigh obsessed above liked, and learn from passes. Pick 8, spread across disciplines unless her signals clearly favour one.
+Reply with only JSON: {"read":"2 sentences on her taste so far, plain and specific","picks":[{"id":"candidate id","why":"one sentence, under 25 words"}]}`;
+  ctl=new AbortController();$('askBtn').disabled=true;$('stopBtn').hidden=false;$('askNote').textContent='Reading your taste…';
+  try{const r=await sample.json(prompt,{signal:ctl.signal,cache:false});
+    lastPicks=Array.isArray(r&&r.picks)?r.picks.filter(p=>p&&typeof p.id==='string'&&BY[p.id]&&!s.has(p.id)).map(p=>({id:p.id,why:String(p.why||'').slice(0,240)})):[];
+    if(r&&typeof r.read==='string')$('readTxt').textContent=r.read.slice(0,600);$('askNote').textContent=lastPicks.length?'':'No picks came back. Try again.';renderPicks();
+    if(lastPicks.length){const b=$('askBtn').getBoundingClientRect();burst('star',b.left+b.width/2,b.top)}}
+  catch(e){const c=e&&e.code;$('askNote').textContent=c==='cancelled'?'':c==='not_granted'||c==='sampling_disabled'?'Claude isn’t enabled for this page.':c==='rate_limited'?'Too many requests. Try again in a bit.':'Couldn’t get recommendations. Try again.';
+    if(c==='not_granted'||c==='sampling_disabled')$('askBtn').hidden=true}
+  finally{$('askBtn').disabled=false;$('stopBtn').hidden=true;$('askBtn').textContent='✧ REFRESH RECOMMENDATIONS'}};
+
+// ---------- shortlist
+async function renderShortlist(){const agg=new Map();const all=Object.assign({},docs);all[myId||'__me']=me;
+  Object.entries(all).forEach(([u,d])=>{[...d.ids,...d.stars].forEach(id=>{if(!BY[id])return;if(!agg.has(id))agg.set(id,{us:new Set(),st:0});const g=agg.get(id);if(u!=='__me')g.us.add(u);if(d.stars.includes(id))g.st++})});
+  $('slCount').textContent=agg.size;const ids=[...new Set([...agg.values()].flatMap(g=>[...g.us]))];if(user&&ids.length){try{profiles=await user.profiles(ids)}catch(e){}}
+  const L=$('slList');L.textContent='';if(!agg.size){L.append(el('p','empty','Nothing shortlisted yet. Swipe right on artists you like.'));return}
+  [...agg.entries()].sort((a,b)=>(b[1].st*2+b[1].us.size)-(a[1].st*2+a[1].us.size)).forEach(([id,g])=>{const a=BY[id];const it=el('div','slitem');
+    const sw=el('div','sw',initials(a.n));sw.style.setProperty('--face',face(a));const t=el('div','t');t.append(el('b',null,(g.st?'✧ ':'')+a.n));
+    const names=[...g.us].map(u=>u===myId?'you':((profiles[u]&&profiles[u].name)||'Someone'));
+    t.append(el('small',null,a.d+' · '+a.t.slice(0,3).join(', ')+(names.length?' · ♥ '+names.join(', '):'')));it.append(sw,t);
+    const u=safeUrl(a.u);if(u){const l=el('a',null,'VIEW ↗');l.href=u;l.target='_blank';l.rel='noopener';it.append(l)}
+    if(liked().includes(id)){const x=el('button','x','✕');x.type='button';x.setAttribute('aria-label','Remove my like for '+a.n);x.onclick=()=>setTaste(id,'clear');it.append(x)}L.append(it)})}
+function renderAll(){renderShortlist();renderPicks();stats();if(!$('p-foryou').hidden)renderQuick();if(!$('p-squad').hidden)renderSquad(false)}
+
+// ---------- persistence
+let saving=Promise.resolve(),saveTimer=null;
+function save(){try{localStorage.setItem('glam-taste',JSON.stringify(me))}catch(e){}
+  if(!(db&&myId&&canWrite))return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{const body={ids:me.ids.slice(),stars:me.stars.slice(),passes:me.passes.slice(),vibes:me.vibes.slice(),persona:me.persona,at:Date.now()};
+    saving=saving.then(()=>db.doc('hearts/'+myId).set(body)).catch(err=>{if(err&&err.code==='invalid_argument'){canWrite=false;$('status').textContent='YOUR PICKS ARE SAVED ON THIS DEVICE ONLY (VIEW-ONLY ACCESS).'}else $('status').textContent='COULDN’T SAVE JUST NOW. YOUR NEXT SWIPE WILL TRY AGAIN.'})},400)}
+const OLDV={'Avant-garde & conceptual':'Avant-garde & strange','Ethereal / fairy':'Ethereal / elfin','Goth / dark romance':'Goth / dark romance','Cyber & futurist':'Cyber & futurist','K-pop maximalism':'Anime & K-pop','Red-carpet polish':'Red-carpet polish','Undone & natural':'Undone & natural','Editorial fashion':'Avant-garde & strange'};
+function clean(v){const arr=x=>Array.isArray(x)?x.filter(i=>typeof i==='string'):[];const p=v&&v.persona&&typeof v.persona.name==='string'?{name:String(v.persona.name).slice(0,60),line:String(v.persona.line||'').slice(0,200)}:null;
+  const vibes=[...new Set(arr(v&&v.vibes).map(x=>OLDV[x]||x).filter(x=>VIBES.includes(x)))].slice(0,3);
+  return{ids:arr(v&&v.ids),stars:arr(v&&v.stars),passes:arr(v&&v.passes),vibes,persona:p}}
+
+$('sysCount').textContent=ALL.length;
+try{const l=JSON.parse(localStorage.getItem('glam-taste')||'null');if(l)me=clean(l)}catch(e){}
+syncVibes();renderStack();renderAll();
+(async()=>{
+  if(!window.claude||!claude.use)return;
+  [user,db,sample]=await Promise.all([claude.use('user'),claude.use('db'),claude.use('sample')]);
+  if(!sample){$('askBtn').hidden=true;$('askNote').textContent='Recommendations work when this page is opened in Claude.';$('nameLook').hidden=true}
+  if(user)myId=await user.id();
+  if(!db||!myId){renderAll();return}
+  if(user){const cw=await user.can('data.write');if(cw===false)canWrite=false}
+  const local=me;let first=true;const timer=setTimeout(()=>{$('status').textContent='THE SHARED SHORTLIST CAN’T BE REACHED YET.'},10000);
+  db.collection('hearts').onSnapshot(snap=>{
+    if(!snap.metadata.fromCache){clearTimeout(timer);$('status').textContent=''}
+    const next={};snap.docs.forEach(d=>{if(d.id!==myId)next[d.id]=clean(d.data())});docs=next;
+    if(first&&!snap.metadata.fromCache){first=false;const m=snap.docs.find(d=>d.id===myId);const sv=m?clean(m.data()):clean({});
+      const U=(a,b)=>[...new Set([...a,...b])];const stars=U(sv.stars,local.stars),ids=U(sv.ids,local.ids).filter(x=>!stars.includes(x));
+      const passes=U(sv.passes,local.passes).filter(x=>!ids.includes(x)&&!stars.includes(x));
+      const merged={ids,stars,passes,vibes:local.vibes.length?local.vibes:sv.vibes,persona:local.persona||sv.persona};
+      const changed=JSON.stringify(merged)!==JSON.stringify(sv);me=merged;syncVibes();renderStack();if(changed)save()}
+    renderAll()},()=>{clearTimeout(timer);$('status').textContent='THE SHARED SHORTLIST ISN’T AVAILABLE RIGHT NOW.'});
+})();
+})();
+</script>
+</body></html>
